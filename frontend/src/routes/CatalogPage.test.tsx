@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
@@ -52,4 +52,21 @@ test('показывает ссылку на товар при опечатке'
   })))
   renderRoute(<CatalogPage />, '/?q=наушнеки')
   expect(await screen.findByRole('link', { name: 'Наушники' })).toHaveAttribute('href', '/products/hp-001')
+})
+
+test('поиск и диапазон цены за 300 мс вызывают один общий запрос', async () => {
+  const calls: URLSearchParams[] = []
+  server.use(http.get('*/api/catalog/products/', ({ request }) => {
+    calls.push(new URL(request.url).searchParams)
+    return HttpResponse.json({ count: 0, results: [], next: null, previous: null })
+  }))
+  renderRoute(<CatalogPage />, '/?page=2')
+  await screen.findByText(/Ничего не найдено/)
+  calls.length = 0
+  for (const [field, value] of [['Поиск','книга'], ['Цена от','1'], ['Цена от','100'], ['Цена до','900']]) {
+    fireEvent.change(screen.getByLabelText(field), { target: { value } })
+  }
+  expect(calls).toHaveLength(0)
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(Object.fromEntries(calls[0])).toEqual({ q: 'книга', price_min: '100', price_max: '900' })
 })

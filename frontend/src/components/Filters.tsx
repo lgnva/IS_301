@@ -4,45 +4,62 @@ import { orderingOptions } from '../lib/catalogParams'
 
 const SEARCH_DELAY = 300
 
+function readFields(params: URLSearchParams) {
+  return {
+    q: params.get('q') ?? '',
+    price_min: params.get('price_min') ?? '',
+    price_max: params.get('price_max') ?? '',
+  }
+}
+
 export default function Filters() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [query, setQuery] = useState(searchParams.get('q') ?? '')
-  const searchTimer = useRef<number | undefined>(undefined)
+  const timer = useRef<number | undefined>(undefined)
+  const [draft, setDraft] = useState(() => readFields(searchParams))
 
-  useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+  useEffect(() => {
+    setDraft(readFields(searchParams))
+    return () => window.clearTimeout(timer.current)
+  }, [searchParams])
 
-  function update(name: string, value: string) {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (value) next.set(name, value)
-        else next.delete(name)
-        next.delete('page')
-        return next
-      },
-      { replace: name === 'q' },
-    )
+  function commit(fields: typeof draft, option?: [string, string]) {
+    window.clearTimeout(timer.current)
+    const next = new URLSearchParams(searchParams)
+    const entries = Object.entries(fields)
+    if (option) entries.push(option)
+    for (const [name, raw] of entries) {
+      const value = raw.trim()
+      if (value) next.set(name, value)
+      else next.delete(name)
+    }
+    next.delete('page')
+    setSearchParams(next, { replace: !option })
   }
 
-  function handleSearch(value: string) {
-    setQuery(value)
-    window.clearTimeout(searchTimer.current)
-    searchTimer.current = window.setTimeout(() => update('q', value.trim()), SEARCH_DELAY)
+  function edit(name: keyof typeof draft, value: string) {
+    const next = { ...draft, [name]: value }
+    setDraft(next)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => commit(next), SEARCH_DELAY)
+  }
+
+  function update(name: string, value: string) {
+    commit(draft, [name, value])
   }
 
   return (
     <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
       <label>
         Поиск
-        <input type="search" placeholder="Название или описание" value={query} onChange={(e) => handleSearch(e.target.value)} />
+        <input type="search" placeholder="Название или описание" value={draft.q} onChange={(e) => edit('q', e.target.value)} />
       </label>
       <label>
         Цена от
         <input
           type="number"
           min={0}
-          defaultValue={searchParams.get('price_min') ?? ''}
-          onBlur={(e) => update('price_min', e.target.value)}
+          value={draft.price_min}
+          onChange={(e) => edit('price_min', e.target.value)}
         />
       </label>
       <label>
@@ -50,8 +67,8 @@ export default function Filters() {
         <input
           type="number"
           min={0}
-          defaultValue={searchParams.get('price_max') ?? ''}
-          onBlur={(e) => update('price_max', e.target.value)}
+          value={draft.price_max}
+          onChange={(e) => edit('price_max', e.target.value)}
         />
       </label>
       <label className="inline">
