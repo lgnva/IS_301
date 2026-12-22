@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "orders",
     "catalog",
     "django_filters",
+    "drf_spectacular",
     "django.contrib.postgres",
 ]
 
@@ -142,6 +143,7 @@ EMAIL_PORT = MAILERS["default"]["OPTIONS"]["port"]
 LOGGING["loggers"]["orders"] = LOGGING["loggers"]["employees"].copy()
 
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
@@ -154,4 +156,14 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int("JWT_ACCESS_MINUTES", default=15)),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=env.int("JWT_REFRESH_DAYS", default=7)),
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Магазин: REST API",
+    "VERSION": "1.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+}
+SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"] = {
+    "OrderStatusEnum": "orders.models.ORDER_STATUS_CHOICES"
 }

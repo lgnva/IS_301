@@ -159,3 +159,6 @@ class OrderStatusLog(models.Model):
 
     def __str__(self):
         return f"{self.order}: {self.from_status or '—'} → {self.to_status}"
+
+
+ORDER_STATUS_CHOICES = Order.Status.choices

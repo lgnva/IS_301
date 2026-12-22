@@ -1,0 +1,45 @@
+{
+  "name": "polka",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "e2e": "playwright test",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview",
+    "api:types": "npx --yes openapi-typescript@7.13.0 http://127.0.0.1:18000/api/schema/ -o src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.25",
+    "@tanstack/react-query": "latest",
+    "@tanstack/react-query-devtools": "latest",
+    "openapi-fetch": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-hook-form": "^7.94.0",
+    "react-router": "latest",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "latest",
+    "@testing-library/jest-dom": "latest",
+    "@testing-library/react": "latest",
+    "@testing-library/user-event": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "jsdom": "latest",
+    "msw": "latest",
+    "oxlint": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  },
+  "version": "1.1.0"
+}

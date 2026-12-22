@@ -1,4 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
@@ -21,6 +22,25 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 class CatalogPagination(PageNumberPagination):
     page_size = 20
 
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        query = self.request.query_params.get("q", "").strip()
+        if not data and query:
+            response.data["suggestion"] = (
+                Product.objects.active().similar_to(query).values("name", "slug").first()
+            )
+        return response
+
+    def get_paginated_response_schema(self, schema):
+        result = super().get_paginated_response_schema(schema)
+        result["properties"]["suggestion"] = {
+            "type": "object",
+            "nullable": True,
+            "required": ["name", "slug"],
+            "properties": {"name": {"type": "string"}, "slug": {"type": "string"}},
+        }
+        return result
+
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
@@ -38,7 +58,10 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             .order_by("-created_at")
         )
 
+    @extend_schema(methods=["GET"], responses=ReviewSerializer(many=True), filters=False)
+    @extend_schema(methods=["POST"], request=ReviewSerializer, responses={201: ReviewSerializer})
     @action(
+        pagination_class=None,
         detail=True,
         methods=["get", "post"],
         permission_classes=[permissions.IsAuthenticatedOrReadOnly],
