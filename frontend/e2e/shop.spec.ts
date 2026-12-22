@@ -37,6 +37,7 @@ test('регистрация, перенос корзины и покупка', 
   await expect(page.getByRole('cell', { name })).toBeVisible()
   number = '№' + new URL(page.url()).pathname.split('/').filter(Boolean).at(-1)
   await page.getByRole('link', {name: 'Мои заказы'}).click()
+  await expect(page).toHaveURL('/orders')
   await page.reload()
   await expect(page.getByRole('link', { name: 'Заказ ' + number, exact:true })).toBeVisible()
 })
