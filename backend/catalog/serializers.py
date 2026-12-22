@@ -13,6 +13,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
+    can_review = serializers.BooleanField(read_only=True)
     rating = serializers.SerializerMethodField()
     reviews_count = serializers.IntegerField(read_only=True)
 
@@ -32,6 +33,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "stock",
             "in_stock",
             "image",
+            "can_review",
             "rating",
             "reviews_count",
         ]

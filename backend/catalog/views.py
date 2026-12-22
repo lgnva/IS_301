@@ -7,6 +7,7 @@ from django.views.generic import DetailView, ListView
 from .filters import ProductFilter
 from .forms import ReviewForm
 from .models import Category, Product, Review
+from .services import reviewable
 
 
 class ProductListView(ListView):
@@ -48,9 +49,7 @@ class ProductDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         context["reviews"] = self.object.reviews.filter(is_published=True).select_related("author")
-        context["can_review"] = (
-            user.is_authenticated and not self.object.reviews.filter(author=user).exists()
-        )
+        context["can_review"] = reviewable(user).filter(pk=self.object.pk).exists()
         context["review_form"] = ReviewForm()
         return context
 
@@ -58,8 +57,8 @@ class ProductDetailView(DetailView):
 class ReviewCreateView(LoginRequiredMixin, View):
     def post(self, request, slug):
         product = get_object_or_404(Product.objects.active(), slug=slug)
-        if Review.objects.filter(product=product, author=request.user).exists():
-            messages.error(request, "Вы уже оставили отзыв на этот товар.")
+        if not reviewable(request.user).filter(pk=product.pk).exists():
+            messages.error(request, "Отзыв доступен один раз после получения книги.")
             return redirect(product)
         form = ReviewForm(request.POST)
         if form.is_valid():

@@ -1,3 +1,4 @@
+from django.db.models import Exists, OuterRef
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status, viewsets
@@ -9,6 +10,7 @@ from rest_framework.routers import DefaultRouter
 from .filters import ProductFilter
 from .models import Category, Product, Review
 from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
+from .services import reviewable
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -46,6 +48,10 @@ class CatalogPagination(PageNumberPagination):
         return result
 
 
+class ReviewPagination(PageNumberPagination):
+    page_size = 3
+
+
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
     pagination_class = CatalogPagination
@@ -59,13 +65,14 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             Product.objects.active()
             .select_related("category__parent")
             .with_rating()
+            .annotate(can_review=Exists(reviewable(self.request.user).filter(pk=OuterRef("pk"))))
             .order_by("-created_at")
         )
 
     @extend_schema(methods=["GET"], responses=ReviewSerializer(many=True), filters=False)
     @extend_schema(methods=["POST"], request=ReviewSerializer, responses={201: ReviewSerializer})
     @action(
-        pagination_class=None,
+        pagination_class=ReviewPagination,
         detail=True,
         methods=["get", "post"],
         permission_classes=[permissions.IsAuthenticatedOrReadOnly],
@@ -74,7 +81,13 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         product = self.get_object()
         if request.method == "GET":
             reviews = product.reviews.filter(is_published=True).select_related("author")
-            return Response(ReviewSerializer(reviews, many=True).data)
+            page = self.paginate_queryset(reviews.order_by("-created_at", "-pk"))
+            return self.get_paginated_response(ReviewSerializer(page, many=True).data)
+
+        if not product.can_review:
+            if product.reviews.filter(author=request.user).exists():
+                raise serializers.ValidationError("Вы уже оставили отзыв на этот товар.")
+            raise serializers.ValidationError({"detail": "Сначала получите книгу."})
 
         serializer = ReviewSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

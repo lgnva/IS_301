@@ -12,6 +12,14 @@ User = get_user_model()
 
 
 class CatalogTestCase(TestCase):
+    def receive_book(self):
+        from orders.models import Order
+
+        order = Order.objects.create(user=self.user, status="delivered", subtotal=1000, total=1000)
+        order.items.create(
+            product=self.laptop, product_name=self.laptop.name, quantity=1, price=1000
+        )
+
     @classmethod
     def setUpTestData(cls):
         cls.electronics = Category.objects.create(name="Электроника", slug="electronics")
@@ -90,7 +98,9 @@ class SearchAndFilterTests(CatalogTestCase):
 class ReviewTests(CatalogTestCase):
     def test_rating_counts_only_published_reviews(self):
         other = User.objects.create_user("other", password="pass12345")
-        Review.objects.create(product=self.laptop, author=self.user, rating=5, text="Отлично")
+        Review.objects.create(
+            product=self.laptop, author=self.user, rating=5, text="Отлично", is_published=True
+        )
         Review.objects.create(
             product=self.laptop, author=other, rating=1, text="Спам", is_published=False
         )
@@ -104,6 +114,7 @@ class ReviewTests(CatalogTestCase):
         self.assertRedirects(response, f"{reverse('login')}?next={url}")
 
     def test_one_review_per_author(self):
+        self.receive_book()
         self.client.force_login(self.user)
         url = reverse("catalog:review_create", args=[self.laptop.slug])
         self.client.post(url, {"rating": 5, "text": "Первый"})
@@ -141,6 +152,7 @@ class CatalogApiTests(CatalogTestCase):
         self.assertEqual(response.data["results"][0]["discount_percent"], 33)
 
     def test_review_via_api_requires_auth(self):
+        self.receive_book()
         url = f"/api/catalog/products/{self.laptop.slug}/reviews/"
         self.assertEqual(self.api.post(url, {"rating": 4, "text": "ok"}).status_code, 401)
         self.api.force_authenticate(self.user)
