@@ -18,8 +18,12 @@ class Employee(models.Model):
     position = models.CharField("Должность", max_length=100)
     hired_at = models.DateField("Дата приёма на работу")
     department = models.ForeignKey(
-        Department, verbose_name="Отдел", on_delete=models.SET_NULL,
-        null=True, blank=True, related_name="employees",
+        Department,
+        verbose_name="Отдел",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employees",
     )
 
     class Meta:

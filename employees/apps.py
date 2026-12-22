@@ -2,8 +2,8 @@ from django.apps import AppConfig
 
 
 class EmployeesConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'employees'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "employees"
     verbose_name = "Персонал"
 
     def ready(self):

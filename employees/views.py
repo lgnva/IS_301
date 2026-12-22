@@ -17,4 +17,3 @@ class DepartmentViewSet(ModelViewSet):
     permission_classes = [IsAdminUser]
     queryset = Department.objects.order_by("name")
     serializer_class = DepartmentSerializer
-

@@ -2,38 +2,37 @@
 
 Учебный проект интернет-магазина. Администратор управляет сотрудниками и отделами. Дальше планируется добавить каталог, корзину и обработку заказов.
 
-## Запуск в PowerShell
+## Запуск в Docker Desktop
 
-Понадобятся Python 3.13 и запущенный Docker Desktop с Linux-контейнерами.
+Включите Linux-контейнеры. При первом запуске выполните в PowerShell `Copy-Item .env.example .env -ErrorAction Stop`. Существующий .env сохраните. Задайте разные случайные значения для POSTGRES_PASSWORD и SECRET_KEY. Для каждого можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`. В DATABASE_URL замените CHANGE_ME паролем. Для подключения с хоста используйте адрес 127.0.0.1 и POSTGRES_PORT, внутри сети Compose адрес базы задаётся автоматически как db:5432.
+
+```powershell
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py test
+```
+
+Создавайте администратора только на новой базе. Откройте [админку](http://127.0.0.1:18000/admin/). При изменении WEB_PORT подставьте его в адрес. Проверяйте состояние через `docker compose ps`, журнал через `docker compose logs -f web`. Команда `docker compose down` сохраняет том pgdata. Ключ -v удаляет том вместе с базой.
+
+Код приложений подключён из рабочей папки. Для нового приложения добавьте его каталог в volumes сервиса web. После изменения зависимостей пересоберите образ. Основные зависимости хранятся в requirements/base.txt, дополнительные для разработки в requirements/dev.txt.
+
+## Ветки и проверки
+
+Основная ветка разработки — develop. Создавайте feature/* от develop и возвращайте изменения через PR с merge-коммитом. Ветка main хранит стабильные версии. Для релиза создайте release/* от develop, для срочного исправления hotfix/* от main. Оба вида веток объединяйте с main и develop. Прямые и принудительные push в main и develop запрещены.
+
+На компьютере разработчика установите проверки перед коммитом.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env -ErrorAction Stop
+.\.venv\Scripts\python -m pip install pre-commit==4.7.0
+.\.venv\Scripts\pre-commit install
+.\.venv\Scripts\pre-commit run --all-files
 ```
-
-Копируйте шаблон только при первом запуске. Задайте в .env разные случайные значения POSTGRES_PASSWORD и SECRET_KEY. Замените CHANGE_ME в DATABASE_URL значением POSTGRES_PASSWORD. Для каждого секрета можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
-
-```powershell
-docker compose up -d --wait
-.\.venv\Scripts\python manage.py migrate
-.\.venv\Scripts\python manage.py createsuperuser
-.\.venv\Scripts\python manage.py runserver 127.0.0.1:18000 --noreload --nothreading
-```
-
-Откройте http://127.0.0.1:18000/admin/ и добавьте сотрудников в разделе «Персонал». Проверьте записи в PostgreSQL и запустите тесты во втором терминале.
-
-```powershell
-docker compose exec db psql -U corporate_is -d corporate_is -c "SELECT * FROM employees_employee;"
-.\.venv\Scripts\python manage.py test
-```
-
-Для остановки нажмите Ctrl+C в терминале сервера и выполните `docker compose down`. Данные сохранятся в томе pgdata.
-
 
 ## Лабораторная №2. API персонала
 
-Для обновления проекта установите зависимости и выполните миграции по инструкции выше. При занятом порте 5432 задайте POSTGRES_PORT=15432 в .env перед запуском Compose.
+Для обновления проекта пересоберите образ и выполните миграции по инструкции выше. При занятом порте 5432 задайте POSTGRES_PORT=15432 в .env перед запуском Compose.
 
 Войдите под администратором в /admin/ и откройте [список ресурсов](http://127.0.0.1:18000/api/) в том же браузере. Для запросов из PowerShell используйте curl.exe с паролем по запросу.
 
