@@ -122,6 +122,17 @@ class CatalogApiTests(CatalogTestCase):
     def setUp(self):
         self.api = APIClient()
 
+    def test_misspelling_suggests_only_active_products(self):
+        params = {"q": "ноутбк"}
+        url = "/api/catalog/products/"
+        result = self.api.get(url, params).data
+        self.assertEqual(result["results"], [])
+        self.assertEqual(result["count"], 0)
+        self.assertEqual(result["suggestion"]["slug"], self.laptop.slug)
+        self.laptop.is_active = False
+        self.laptop.save()
+        self.assertIsNone(self.api.get(url, params).data["suggestion"])
+
     def test_products_list_is_paginated_and_filtered(self):
         response = self.api.get("/api/catalog/products/", {"price_max": 2000})
         self.assertEqual(response.status_code, 200)

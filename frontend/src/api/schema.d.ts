@@ -529,6 +529,10 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Product"][];
+            suggestion?: {
+                name: string;
+                slug: string;
+            } | null;
         };
         PatchedDepartmentRequest: {
             /** Название */

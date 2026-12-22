@@ -44,3 +44,12 @@ test('при ошибке сервера показывает сообщение
   expect(await screen.findByRole('alert')).toHaveTextContent('Сервис недоступен')
   expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument()
 })
+
+test('показывает ссылку на товар при опечатке', async () => {
+  server.use(http.get('*/api/catalog/products/', () => HttpResponse.json({
+    count: 0, results: [], previous: null, next: null,
+    suggestion: { name: 'Наушники', slug: 'hp-001' },
+  })))
+  renderRoute(<CatalogPage />, '/?q=наушнеки')
+  expect(await screen.findByRole('link', { name: 'Наушники' })).toHaveAttribute('href', '/products/hp-001')
+})
