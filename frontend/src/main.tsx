@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <Store><RouterProvider router={router} /></Store>
-      <ReactQueryDevtools buttonPosition="bottom-left" />
+      {import.meta.env.VITE_QUERY_TOOLS === '1' && <ReactQueryDevtools buttonPosition="bottom-left" />}
     </QueryClientProvider>
   </StrictMode>,
 )

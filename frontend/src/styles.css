@@ -444,3 +444,13 @@ main,.filters label,.nav,.stocklist div { min-width:0; overflow-wrap:anywhere }
   .header { position:static }
   .categories a { font-size:13px; padding:4px 7px }
 }
+
+@media(max-width:760px) {
+  .shelf-nav h2 { display:none }
+  .shelf-nav .categories, .shelf-nav .categories ul { margin:0 }
+  .shelf-nav .categories > li:nth-child(2) > a { display:none }
+  .shelf-nav { padding:8px }
+  .filters { padding:12px; gap:9px }
+  .filters label.inline { padding-bottom:0 }
+  .filters label:first-child { flex-basis:100% }
+}

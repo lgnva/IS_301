@@ -47,7 +47,7 @@ export default function RootLayout() {
         </nav>
       </header>
       <div className="layout">
-        <aside>
+        <aside className="shelf-nav">
           <h2>Категории</h2>
           <CategoryNav />
         </aside>

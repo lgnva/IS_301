@@ -44,7 +44,7 @@ function OrderRow({ order }: { order: Order }) {
       <td>{formatPrice(order.total)}</td>
       <td>{order.status_display}</td>
       <td className="actions">
-        {order.allowed_transitions.map((status) => (
+        {order.allowed_transitions.toSorted((a, b) => Number(a === 'cancelled') - Number(b === 'cancelled')).map((status) => (
           <button
             key={status}
             type="button"
