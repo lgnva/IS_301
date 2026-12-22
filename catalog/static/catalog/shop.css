@@ -41,7 +41,7 @@ h1 small{font-weight:400;font-size:20px}
 .fs-5{font-size:20px}
 .fs-3{font-size:26px}
 .text-muted,.helptext,s,.small{color:#637087;font-size:14px}
-.badge{position:absolute;top:12px;left:12px;background:#ac2547;color:white;font-size:13px;font-weight:bold;border-radius:7px;padding:4px 8px}
+.card .badge{position:absolute;top:12px;left:12px;background:#ac2547;color:white;font-size:13px;font-weight:bold;border-radius:7px;padding:4px 8px}
 .text-danger,.errorlist{color:#b52141}
 .pagination{justify-content:center;margin:34px 0}
 .col-md-5{width:42%}
@@ -54,3 +54,22 @@ main{padding-bottom:54px}
 @media(max-width:1050px){.row-cols-1{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.navbar .container{flex-wrap:wrap;justify-content:space-between;gap:12px}.navbar form.d-flex{flex-basis:100%;order:3}.row:not(.row-cols-1){display:block}aside,.col-md-5{width:100%;margin-bottom:22px}aside ul{display:flex;flex-wrap:wrap;gap:6px 16px}aside .ms-3{margin:0}aside li.mt-2{margin:0}.row-cols-1{gap:10px}.card-body{padding:12px}.card-title{font-size:15px}.navbar-nav{font-size:14px}.fs-5{font-size:17px}}
 @media(max-width:390px){.row-cols-1{grid-template-columns:1fr}}
+.navbar-nav{flex-wrap:wrap;gap:14px;font-size:15px}
+.navbar .badge{padding:1px 7px;border-radius:20px;background:#4865dc}
+.navbar form.d-flex{min-width:210px}
+.navbar .container{flex-wrap:wrap}
+.btn-success{display:inline-block;background:#245b46;color:white;font-weight:650;padding:11px 18px;border-radius:10px;white-space:nowrap}
+.btn-success:hover{background:#193f31;text-decoration:none}
+.table{width:100%;text-align:left;background:white;border-collapse:collapse}
+.table td,.table th,.list-group-item{padding:14px;border-bottom:1px solid #dfe5ec}
+.list-group-item{background:white;justify-content:space-between}
+.table button.text-danger{background:#faedf1}
+.table input{min-width:64px}
+.fs-4{font-size:21px}
+@media(max-width:850px){.table{display:block;overflow-x:auto}.navbar-nav{gap:9px}}
+dl.row{display:grid;grid-template-columns:1fr auto;gap:6px;margin:20px 0}
+dl.row dd{margin:0;text-align:right}
+.table td:has(form) input{min-width:70px}
+.navbar-nav li{white-space:nowrap}
+.navbar-nav .nav-link{font-size:14px}
+.navbar .badge{position:static}

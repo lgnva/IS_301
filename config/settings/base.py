@@ -20,6 +20,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "cart",
+    "orders",
     "catalog",
     "django_filters",
     "django.contrib.postgres",
@@ -48,6 +50,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "catalog.context_processors.categories",
+                "cart.context_processors.cart",
             ],
         },
     },
@@ -119,3 +122,20 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "catalog:product_list"
 LOGOUT_REDIRECT_URL = "catalog:product_list"
+
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": env("EMAIL_HOST", default="localhost"),
+            "port": env.int("EMAIL_PORT", default=1025),
+        },
+    },
+}
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Магазин <shop@example.com>")
+
+# Django 5.2 reads the individual SMTP settings.
+EMAIL_BACKEND = MAILERS["default"]["BACKEND"]
+EMAIL_HOST = MAILERS["default"]["OPTIONS"]["host"]
+EMAIL_PORT = MAILERS["default"]["OPTIONS"]["port"]
+LOGGING["loggers"]["orders"] = LOGGING["loggers"]["employees"].copy()
