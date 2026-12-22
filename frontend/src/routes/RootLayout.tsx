@@ -1,7 +1,7 @@
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router'
 import { logout } from '../auth/session'
-import { useAccount, useCart } from '../Store'
+import { useAccount, useCart } from '../storeHooks'
 import CategoryNav from '../components/CategoryNav'
 import { formatPrice } from '../lib/format'
 

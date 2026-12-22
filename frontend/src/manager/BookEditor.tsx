@@ -8,23 +8,23 @@ import type { components } from '../api/schema'
 type Book = components['schemas']['Book']
 type Draft = components['schemas']['BookRequest']
 
-function useCover(file?: File) {
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    if (!file) return
-    const src = URL.createObjectURL(file)
-    setUrl(src)
-    return () => URL.revokeObjectURL(src)
-  }, [file])
-  return file ? url : ''
+function useCover() {
+  const [file, setFile] = useState<File>()
+  const [preview, setPreview] = useState('')
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
+  function choose(next?: File) {
+    setFile(next)
+    setPreview(next ? URL.createObjectURL(next) : '')
+  }
+  return { file, preview, choose }
 }
 
 function Form({ book }: { book?: Book }) {
   const {data: categories} = useSuspenseQuery(categoriesQuery())
   const cache = useQueryClient()
   const navigate = useNavigate()
-  const [file, setFile] = useState<File>()
-  const cover = useCover(file) || book?.image
+  const {file, preview, choose} = useCover()
+  const cover = preview || book?.image
   const [draft, setDraft] = useState<Draft>({
     name: book?.name ?? '', sku: book?.sku ?? '', slug: book?.slug ?? '',
     binding: book?.binding ?? 'hard', category: book?.category ?? categories[0].id,
@@ -71,7 +71,7 @@ function Form({ book }: { book?: Book }) {
       </select>{hint('binding')}</label>
       <label>Цена, ₽<input type="number" min="1" max="99999999.99" step="0.01" required value={draft.price} onChange={e => setDraft({...draft,price:e.target.value})}/>{hint('price')}</label>
       <label>Остаток<input type="number" min="0" max="1000000" required value={draft.stock} onChange={e => setDraft({...draft,stock:Number(e.target.value)})}/>{hint('stock')}</label>
-      <label>Обложка до 5 МБ<input type="file" required={!book} accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files?.[0])}/>{hint('image')}</label>
+      <label>Обложка до 5 МБ<input type="file" required={!book} accept="image/jpeg,image/png,image/webp" onChange={e => choose(e.target.files?.[0])}/>{hint('image')}</label>
     </div>
     {cover && <img width="180" src={cover} alt="Предпросмотр обложки"/>}
     <label>Описание<textarea rows={3} value={draft.description} onChange={e => setDraft({...draft,description:e.target.value})}/>{hint('description')}</label>

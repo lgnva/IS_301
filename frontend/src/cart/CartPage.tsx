@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { formatPrice } from '../lib/format'
-import { useCart } from '../Store'
+import { useCart } from '../storeHooks'
 
 export default function CartPage() {
   const cart = useCart()
