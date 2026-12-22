@@ -1,14 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router'
-import { logout, meQuery } from '../auth/session'
-import { useCart } from '../cart/useCart'
+import { logout } from '../auth/session'
+import { useAccount, useCart } from '../storeHooks'
 import CategoryNav from '../components/CategoryNav'
 import { formatPrice } from '../lib/format'
 
 export default function RootLayout() {
+  useDocumentTitle()
   const navigation = useNavigation()
   const navigate = useNavigate()
-  const { data: me } = useQuery(meQuery())
+  const me = useAccount()
   const cart = useCart()
 
   return (
@@ -24,7 +25,7 @@ export default function RootLayout() {
           </NavLink>
           {me ? (
             <>
-              {me.is_manager && <NavLink to="/manager/orders">Заказы магазина</NavLink>}
+              {me.is_manager && <NavLink to="/manager/orders">Рабочее место</NavLink>}
               <NavLink to="/orders" end>
                 Мои заказы
               </NavLink>
@@ -46,15 +47,16 @@ export default function RootLayout() {
         </nav>
       </header>
       <div className="layout">
-        <aside>
+        <aside className="shelf-nav">
           <h2>Категории</h2>
           <CategoryNav />
         </aside>
         <main>
+          {cart.error && <p role="alert" className="error">{cart.error.message}</p>}
           <Outlet />
         </main>
       </div>
-      <footer className="footer muted">Версия {import.meta.env.VITE_APP_VERSION ?? 'dev'}</footer>
+      <footer className="footer muted">Полка · Книжный магазин · Версия {import.meta.env.VITE_APP_VERSION ?? '2.0'}</footer>
     </>
   )
 }

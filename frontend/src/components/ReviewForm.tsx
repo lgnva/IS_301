@@ -26,7 +26,7 @@ function Stars({ value, onChange }: { value: number; onChange: (star: number) =>
   )
 }
 
-export default function ReviewForm({ slug }: { slug: string }) {
+export default function ReviewForm({ slug, onSent }: { slug: string; onSent?: () => void }) {
   const cache = useQueryClient()
   const { control, register, handleSubmit, setError, formState: { errors, isSubmitting, isSubmitSuccessful } } =
     useForm<Values>({ resolver: zodResolver(schema), defaultValues: { rating: 0, text: '' } })
@@ -37,6 +37,7 @@ export default function ReviewForm({ slug }: { slug: string }) {
         params: { path: { slug } }, body,
       })
       if (!result.data) throw toApiError(result.response, result.error)
+      onSent?.()
       await Promise.all([
         cache.invalidateQueries({ queryKey: ['products', 'detail', slug] }),
         cache.invalidateQueries({ queryKey: ['products', 'list'] }),

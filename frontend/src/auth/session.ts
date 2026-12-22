@@ -22,6 +22,8 @@ function resetUserData() {
   queryClient.setQueryData(meQuery().queryKey, null)
   queryClient.removeQueries({ queryKey: ['cart'] })
   queryClient.removeQueries({ queryKey: ['orders'] })
+  queryClient.removeQueries({ queryKey: ['staff'] })
+  queryClient.removeQueries({ queryKey: ['products', 'detail'] })
 }
 
 setSessionExpiredHandler(() => {
@@ -65,6 +67,7 @@ export async function login(username: string, password: string) {
     guestCart.clear()
   }
   queryClient.removeQueries({ queryKey: ['cart'], exact: true })
+  queryClient.removeQueries({ queryKey: ['products', 'detail'] })
   await queryClient.invalidateQueries({ queryKey: meQuery().queryKey })
 }
 
