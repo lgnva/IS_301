@@ -63,3 +63,18 @@ manage.py загружает config.settings.dev. Для WSGI и ASGI по ум�
 В режиме разработки откройте /api/employees/ в браузере после входа. На локальном адресе для HTML доступна Django Debug Toolbar. В production приложение и маршруты панели отключены.
 
 Для проверки N+1 использовали CaptureQueriesContext и APIClient с force_authenticate, чтобы исключить запросы входа. В транзакции добавили к трём сотрудникам без отдела десять сотрудников одного отдела. Для тех же 13 строк и поля department_name обычный queryset сделал 11 запросов (список и 10 обращений к отделу). После select_related("department") остался 1 запрос с JOIN. Тестовые строки откатили.
+
+## Лабораторная №5. Каталог
+
+После сборки и миграций выполните `docker compose exec web python manage.py seed_catalog --images`. Команда обновляет демонстрационные записи по артикулу, поэтому используйте её до ручного редактирования цен и остатков. Иллюстрации сохраняются в media/. Повторный запуск не создаёт дубликатов.
+
+Откройте [витрину](http://127.0.0.1:18000/) и попробуйте запросы «ноутбуки», «наушнеки», «ноутбук -Lenovo». PostgreSQL формирует search_vector автоматически. Для поиска созданы GIN-индексы, для подсказок используется pg_trgm. Список товаров без фильтров выполняет четыре SQL-запроса — количество, страницу и два уровня меню.
+
+Покупатели регистрируются в /accounts/signup/. На каждый товар можно оставить один отзыв. В /admin/catalog/ доступны изменение цен, остатков и модерация отзывов.
+
+- GET /api/catalog/categories/ — категории.
+- GET /api/catalog/products/?in_stock=true&ordering=price — товары, по 20 на страницу. Фильтры q, category, price_min, price_max, in_stock, on_sale и ordering работают также на витрине.
+- GET /api/catalog/products/nb-001/ — карточка товара.
+- GET и POST /api/catalog/products/nb-001/reviews/ — просмотр и добавление отзыва. Для POST нужны авторизация, rating от 1 до 5 и text.
+
+Проверка — `docker compose exec web python manage.py test`.
