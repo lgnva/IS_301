@@ -11,7 +11,7 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     id: 1,
     name: 'Книга «Чистый код»',
     slug: 'bk-001',
-    sku: 'BK-001',
+    sku: 'BK-001', binding: 'hard', can_review: false,
     category: categories[1],
     description: 'Классика',
     price: '1290.00',

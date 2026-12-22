@@ -32,7 +32,8 @@ export default function ProductPage() {
       <p>{product.description}</p>
       <h2>Отзывы ({product.reviews_count})</h2>
       <Reviews slug={slug} />
-      {me && <Suspense fallback={null}><ReviewForm key={slug} slug={slug} /></Suspense>}
+      <p className="muted">Один отзыв после получения книги. Отзывы публикуются после проверки.</p>
+      {me && product.can_review && <Suspense fallback={null}><ReviewForm key={slug} slug={slug} /></Suspense>}
     </article>
   )
 }
