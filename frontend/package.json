@@ -40,5 +40,6 @@
     "typescript": "latest",
     "vite": "latest",
     "vitest": "latest"
-  }
+  },
+  "version": "1.1.0"
 }
