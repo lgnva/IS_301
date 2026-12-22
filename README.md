@@ -12,7 +12,7 @@ python -m venv .venv
 Copy-Item .env.example .env -ErrorAction Stop
 ```
 
-Копируйте шаблон только при первом запуске. Задайте в .env разные случайные значения POSTGRES_PASSWORD и DJANGO_SECRET_KEY. Для каждого можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+Копируйте шаблон только при первом запуске. Задайте в .env разные случайные значения POSTGRES_PASSWORD и SECRET_KEY. Замените CHANGE_ME в DATABASE_URL значением POSTGRES_PASSWORD. Для каждого секрета можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
 ```powershell
 docker compose up -d --wait
@@ -45,3 +45,8 @@ curl.exe -u admin -d "name=Support" http://127.0.0.1:18000/api/departments/
 Для обоих ресурсов GET возвращает список, POST создаёт запись. Добавьте идентификатор к адресу, например /api/departments/1/, для просмотра (GET), замены (PUT), частичного изменения (PATCH) или удаления (DELETE).
 
 Для отдела обязательное поле name уникально, description необязательно. Для сотрудника укажите full_name, position и hired_at в формате ГГГГ-ММ-ДД. Поле department принимает идентификатор отдела или null. После удаления отдела сотрудники сохраняются.
+
+
+## Настройки Django
+
+manage.py загружает config.settings.dev. Для WSGI и ASGI по умолчанию используется config.settings.prod. Проверка production-настроек — `python manage.py check --deploy --settings=config.settings.prod`. Укажите домены в ALLOWED_HOSTS через запятую. Подключайте TRUST_HTTPS_PROXY=True только за доверенным прокси, который перезаписывает X-Forwarded-Proto. До публикации обеспечьте HTTPS на всех поддоменах для HSTS.
