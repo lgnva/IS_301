@@ -48,7 +48,7 @@ test('менеджер подтверждает только созданный 
   await row.getByRole('button', { name: 'Подтвердить' }).click()
   await dialog.getByRole('button', { name: 'Применить' }).click()
   await expect(row).toHaveCount(0)
-  await page.getByLabel('Статус').selectOption('confirmed')
+  await page.getByRole('combobox', { name: /Статус/ }).selectOption('confirmed')
   await expect(row).toContainText('Подтверждён')
 })
 

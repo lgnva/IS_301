@@ -1,14 +1,9 @@
 import type { RouteObject } from 'react-router'
 import { orderQuery } from './api/orders'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
-import LoginPage from './auth/LoginPage'
-import RegisterPage from './auth/RegisterPage'
 import { meQuery, requireManager, requireUser } from './auth/session'
 import CartPage from './cart/CartPage'
 import { parseCatalogParams } from './lib/catalogParams'
-import CheckoutPage from './orders/CheckoutPage'
-import OrderPage from './orders/OrderPage'
-import OrdersPage from './orders/OrdersPage'
 import { queryClient } from './queryClient'
 import CatalogPage from './routes/CatalogPage'
 import NotFoundPage from './routes/NotFoundPage'
@@ -47,11 +42,11 @@ export const routes = [
         },
       },
       { path: 'cart', Component: CartPage },
-      { path: 'login', Component: LoginPage },
-      { path: 'register', Component: RegisterPage },
+      { path: 'login', lazy: async () => ({ Component: (await import('./auth/LoginPage')).default }) },
+      { path: 'register', lazy: async () => ({ Component: (await import('./auth/RegisterPage')).default }) },
       {
         path: 'checkout',
-        Component: CheckoutPage,
+        lazy: async () => ({ Component: (await import('./orders/CheckoutPage')).default }),
         loader: async ({ request }) => {
           await requireUser(request)
           return null
@@ -59,7 +54,7 @@ export const routes = [
       },
       {
         path: 'orders',
-        Component: OrdersPage,
+        lazy: async () => ({ Component: (await import('./orders/OrdersPage')).default }),
         loader: async ({ request }) => {
           await requireUser(request)
           return null
@@ -67,7 +62,7 @@ export const routes = [
       },
       {
         path: 'orders/:orderId',
-        Component: OrderPage,
+        lazy: async () => ({ Component: (await import('./orders/OrderPage')).default }),
         ErrorBoundary: RouteError,
         loader: async ({ request, params }) => {
           await requireUser(request)

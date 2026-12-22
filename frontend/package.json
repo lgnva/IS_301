@@ -37,6 +37,7 @@
     "jsdom": "latest",
     "msw": "latest",
     "oxlint": "latest",
+    "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "latest",
     "vite": "latest",
     "vitest": "latest"
