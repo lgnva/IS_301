@@ -8,7 +8,7 @@ from .serializers import DepartmentSerializer, EmployeeSerializer
 class EmployeeViewSet(ModelViewSet):
     name = "Сотрудники"
     permission_classes = [IsAdminUser]
-    queryset = Employee.objects.order_by("id")
+    queryset = Employee.objects.select_related("department").order_by("id")
     serializer_class = EmployeeSerializer
 
 
@@ -17,3 +17,4 @@ class DepartmentViewSet(ModelViewSet):
     permission_classes = [IsAdminUser]
     queryset = Department.objects.order_by("name")
     serializer_class = DepartmentSerializer
+
