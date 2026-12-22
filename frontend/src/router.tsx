@@ -72,12 +72,14 @@ export const routes = [
       },
       {
         path: 'manager',
+        lazy: async () => ({ Component: (await import('./manager/Workspace')).default }),
         ErrorBoundary: RouteError,
         loader: async ({ request }) => {
           await requireManager(request)
           return null
         },
         children: [
+          { path: 'books', lazy: async () => ({ Component: (await import('./manager/Books')).default }) },
           {
             path: 'orders',
             // раздел менеджера загружается отдельным файлом, только когда он нужен

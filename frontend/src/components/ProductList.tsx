@@ -24,7 +24,7 @@ export default function ProductList({ query }: { query: ProductQuery }) {
       <div className={isPlaceholderData ? 'grid stale' : 'grid'}>
         {data.results.map(product => <ProductCard key={product.id} product={product} />)}
       </div>
-      <Pagination count={data.count} />
+      <Pagination count={data.count} pageSize={12} />
     </>
   )
 }
