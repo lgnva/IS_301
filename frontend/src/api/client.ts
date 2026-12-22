@@ -39,6 +39,8 @@ export function toApiError(response: Response, body: unknown): ApiError {
   return new ApiError(response.status, `Сервер ответил ошибкой ${response.status}`)
 }
 
+const origin = import.meta.env.VITE_API_URL || window.location.origin
+
 let onSessionExpired = () => {}
 export function setSessionExpiredHandler(handler: () => void) {
   onSessionExpired = handler
@@ -51,7 +53,7 @@ function refreshAccessToken(): Promise<boolean> {
   refreshing ??= (async () => {
     const refresh = tokens.refresh()
     if (!refresh) return false
-    const response = await fetch(new URL('/api/auth/token/refresh/', window.location.origin), {
+    const response = await fetch(new URL('/api/auth/token/refresh/', origin), {
       method: 'POST',
       credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
@@ -103,7 +105,7 @@ const authMiddleware: Middleware = {
 }
 
 export const api = createClient<paths>({
-  baseUrl: window.location.origin,
+  baseUrl: origin,
   credentials: 'omit',
   // fetch берём в момент запроса, а не при создании клиента: так его подменяет MSW в тестах
   fetch: (request) => fetch(request),

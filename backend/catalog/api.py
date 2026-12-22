@@ -24,7 +24,7 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class CatalogPagination(PageNumberPagination):
-    page_size = 20
+    page_size = 12
 
     def get_paginated_response(self, data):
         response = super().get_paginated_response(data)

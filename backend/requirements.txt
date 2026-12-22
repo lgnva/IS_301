@@ -1,1 +1,2 @@
 -r requirements/dev.txt
+django-cors-headers==4.9.0

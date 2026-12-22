@@ -23,6 +23,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "name",
             "slug",
             "sku",
+            "binding",
             "category",
             "description",
             "price",

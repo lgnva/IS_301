@@ -8,6 +8,7 @@ class ProductFilter(django_filters.FilterSet):
 
     q = django_filters.CharFilter(method="filter_search", label="Поиск")
     category = django_filters.CharFilter(method="filter_category", label="Категория")
+    binding = django_filters.CharFilter(field_name="binding")
     price_min = django_filters.NumberFilter(field_name="price", lookup_expr="gte", label="Цена от")
     price_max = django_filters.NumberFilter(field_name="price", lookup_expr="lte", label="Цена до")
     in_stock = django_filters.BooleanFilter(method="filter_in_stock", label="В наличии")

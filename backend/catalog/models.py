@@ -104,6 +104,9 @@ class Product(models.Model):
     )
     name = models.CharField("Название", max_length=200)
     slug = models.SlugField("Адрес в URL", max_length=200, unique=True)
+    binding = models.CharField(
+        "Переплёт", max_length=8, choices=[("hard", "Твёрдый"), ("soft", "Мягкий")], default="hard"
+    )
     sku = models.CharField("Артикул", max_length=32, unique=True)
     description = models.TextField("Описание", blank=True)
     price = models.DecimalField("Цена", max_digits=10, decimal_places=2)
@@ -171,7 +174,8 @@ class Review(models.Model):
         "Оценка", validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
     text = models.TextField("Отзыв")
-    is_published = models.BooleanField("Опубликован", default=True)
+    is_published = models.BooleanField("Опубликован", default=False)
+    rejected = models.BooleanField("Отклонён", default=False)
     created_at = models.DateTimeField("Дата", auto_now_add=True)
 
     class Meta:

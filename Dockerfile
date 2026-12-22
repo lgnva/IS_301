@@ -13,6 +13,8 @@ WORKDIR /app
 FROM base AS dev
 COPY backend/requirements/ requirements/
 RUN pip install -r requirements/dev.txt
+COPY backend/requirements.txt ./
+RUN pip install --retries 6 --timeout 60 -r requirements.txt
 COPY backend/ ./
 COPY docker/ docker/
 RUN chown -R app:app /app
