@@ -280,3 +280,6 @@ input[type=checkbox] { accent-color: var(--accent); height: 17px; width: 17px }
   .card .badge { top: 12px; left: 4px; font-size: 11px }
 }
 @media(max-width: 350px) { .grid { grid-template-columns: 1fr } }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px }
+.breadcrumbs a { text-decoration: none }
+.breadcrumbs a + a::before { content: "›"; margin-right: 8px; color: var(--muted) }
