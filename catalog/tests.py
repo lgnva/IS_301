@@ -169,3 +169,12 @@ class CustomerTests(TestCase):
         parent.parent = child
         with self.assertRaises(ValidationError):
             parent.full_clean()
+
+
+class SchemaTests(TestCase):
+    def test_openapi_contract(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        call_command("spectacular", validate=True, fail_on_warn=True, stdout=StringIO())

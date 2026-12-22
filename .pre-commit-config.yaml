@@ -19,3 +19,17 @@ repos:
         entry: python scripts/check_size.py
         language: system
         types: [file]
+  - repo: local
+    hooks:
+      - id: frontend-lint
+        name: oxlint (frontend)
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/src/
+        pass_filenames: false
+      - id: frontend-typecheck
+        name: tsc (frontend)
+        entry: npm --prefix frontend run typecheck
+        language: system
+        files: ^frontend/(src/|tsconfig)
+        pass_filenames: false
