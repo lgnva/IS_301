@@ -1,7 +1,40 @@
 name: corporate-is
 services:
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:18025:8025"
+  web:
+    build:
+      context: .
+      target: dev
+    environment:
+      JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-15}
+      JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: 1025
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-18000}:8000"
+    volumes:
+      - ./cart:/app/cart
+      - ./orders:/app/orders
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./catalog:/app/catalog
+      - ./templates:/app/templates:ro
+      - ./media:/app/media
+      - ./config:/app/config
+      - ./employees:/app/employees
+      - ./accounts:/app/accounts
+      - ./manage.py:/app/manage.py:ro
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}

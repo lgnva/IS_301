@@ -2,38 +2,37 @@
 
 Учебный проект интернет-магазина. Администратор управляет сотрудниками и отделами. Дальше планируется добавить каталог, корзину и обработку заказов.
 
-## Запуск в PowerShell
+## Запуск в Docker Desktop
 
-Понадобятся Python 3.13 и запущенный Docker Desktop с Linux-контейнерами.
+Включите Linux-контейнеры. При первом запуске выполните в PowerShell `Copy-Item .env.example .env -ErrorAction Stop`. Существующий .env сохраните. Задайте разные случайные значения для POSTGRES_PASSWORD и SECRET_KEY. Для каждого можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`. В DATABASE_URL замените CHANGE_ME паролем. Для подключения с хоста используйте адрес 127.0.0.1 и POSTGRES_PORT, внутри сети Compose адрес базы задаётся автоматически как db:5432.
+
+```powershell
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py test
+```
+
+Создавайте администратора только на новой базе. Откройте [админку](http://127.0.0.1:18000/admin/). При изменении WEB_PORT подставьте его в адрес. Проверяйте состояние через `docker compose ps`, журнал через `docker compose logs -f web`. Команда `docker compose down` сохраняет том pgdata. Ключ -v удаляет том вместе с базой.
+
+Код приложений подключён из рабочей папки. Для нового приложения добавьте его каталог в volumes сервиса web. После изменения зависимостей пересоберите образ. Основные зависимости хранятся в requirements/base.txt, дополнительные для разработки в requirements/dev.txt.
+
+## Ветки и проверки
+
+Основная ветка разработки — develop. Создавайте feature/* от develop и возвращайте изменения через PR с merge-коммитом. Ветка main хранит стабильные версии. Для релиза создайте release/* от develop, для срочного исправления hotfix/* от main. Оба вида веток объединяйте с main и develop. Прямые и принудительные push в main и develop запрещены.
+
+На компьютере разработчика установите проверки перед коммитом.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env -ErrorAction Stop
+.\.venv\Scripts\python -m pip install pre-commit==4.7.0
+.\.venv\Scripts\pre-commit install
+.\.venv\Scripts\pre-commit run --all-files
 ```
-
-Копируйте шаблон только при первом запуске. Задайте в .env разные случайные значения POSTGRES_PASSWORD и SECRET_KEY. Замените CHANGE_ME в DATABASE_URL значением POSTGRES_PASSWORD. Для каждого секрета можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
-
-```powershell
-docker compose up -d --wait
-.\.venv\Scripts\python manage.py migrate
-.\.venv\Scripts\python manage.py createsuperuser
-.\.venv\Scripts\python manage.py runserver 127.0.0.1:18000 --noreload --nothreading
-```
-
-Откройте http://127.0.0.1:18000/admin/ и добавьте сотрудников в разделе «Персонал». Проверьте записи в PostgreSQL и запустите тесты во втором терминале.
-
-```powershell
-docker compose exec db psql -U corporate_is -d corporate_is -c "SELECT * FROM employees_employee;"
-.\.venv\Scripts\python manage.py test
-```
-
-Для остановки нажмите Ctrl+C в терминале сервера и выполните `docker compose down`. Данные сохранятся в томе pgdata.
-
 
 ## Лабораторная №2. API персонала
 
-Для обновления проекта установите зависимости и выполните миграции по инструкции выше. При занятом порте 5432 задайте POSTGRES_PORT=15432 в .env перед запуском Compose.
+Для обновления проекта пересоберите образ и выполните миграции по инструкции выше. При занятом порте 5432 задайте POSTGRES_PORT=15432 в .env перед запуском Compose.
 
 Войдите под администратором в /admin/ и откройте [список ресурсов](http://127.0.0.1:18000/api/) в том же браузере. Для запросов из PowerShell используйте curl.exe с паролем по запросу.
 
@@ -64,3 +63,78 @@ manage.py загружает config.settings.dev. Для WSGI и ASGI по ум�
 В режиме разработки откройте /api/employees/ в браузере после входа. На локальном адресе для HTML доступна Django Debug Toolbar. В production приложение и маршруты панели отключены.
 
 Для проверки N+1 использовали CaptureQueriesContext и APIClient с force_authenticate, чтобы исключить запросы входа. В транзакции добавили к трём сотрудникам без отдела десять сотрудников одного отдела. Для тех же 13 строк и поля department_name обычный queryset сделал 11 запросов (список и 10 обращений к отделу). После select_related("department") остался 1 запрос с JOIN. Тестовые строки откатили.
+
+## Лабораторная №5. Каталог
+
+После сборки и миграций выполните `docker compose exec web python manage.py seed_catalog --images`. Команда обновляет демонстрационные записи по артикулу, поэтому используйте её до ручного редактирования цен и остатков. Иллюстрации сохраняются в media/. Повторный запуск не создаёт дубликатов.
+
+Откройте [витрину](http://127.0.0.1:18000/) и попробуйте запросы «ноутбуки», «наушнеки», «ноутбук -Lenovo». PostgreSQL формирует search_vector автоматически. Для поиска созданы GIN-индексы, для подсказок используется pg_trgm. Список товаров без фильтров выполняет четыре SQL-запроса — количество, страницу и два уровня меню.
+
+Покупатели регистрируются в /accounts/signup/. На каждый товар можно оставить один отзыв. В /admin/catalog/ доступны изменение цен, остатков и модерация отзывов.
+
+- GET /api/catalog/categories/ — категории.
+- GET /api/catalog/products/?in_stock=true&ordering=price — товары, по 20 на страницу. Фильтры q, category, price_min, price_max, in_stock, on_sale и ordering работают также на витрине.
+- GET /api/catalog/products/nb-001/ — карточка товара.
+- GET и POST /api/catalog/products/nb-001/reviews/ — просмотр и добавление отзыва. Для POST нужны авторизация, rating от 1 до 5 и text.
+
+Проверка — `docker compose exec web python manage.py test`.
+
+## Лабораторная №6. Корзина и заказы
+
+После обновления выполните `docker compose up -d --build`, затем `docker compose exec web python manage.py migrate` и `docker compose exec web python manage.py setup_groups`. Создайте пользователя со статусом персонала, привяжите его к карточке сотрудника и назначьте группу «Менеджеры магазина». Управляйте статусами через действия в /admin/orders/order/.
+
+Добавьте товар со страницы товара, войдите или зарегистрируйтесь, откройте /cart/ и выберите доставку. В /orders/ можно посмотреть историю и отменить новый заказ. Почта для разработки доступна в [Mailpit](http://127.0.0.1:18025/), письма не уходят внешним адресатам. Для Django 5.2 параметры SMTP берутся из той же конфигурации, что и MAILERS.
+
+При отмене складской остаток восстанавливается. Использование промокода сохраняется, поскольку в этой акции лимит относится к числу оформлений. Это исключает многократное применение через отмену. Если заказ отменил сам магазин, покупателю можно выдать отдельную скидку.
+
+### API и тесты
+
+Выполните из корня проекта после пересборки контейнера.
+
+```powershell
+docker compose exec web python manage.py test --settings=config.settings.test
+docker compose exec web coverage run manage.py test --settings=config.settings.test
+docker compose exec web coverage report --fail-under=80
+```
+
+В лабораторной №6 прошёл 41 тест. Покрытие составило 85% (1107 операторов, 168 пропущено). Данные сохраняются в /tmp/polka.coverage внутри web. После пересоздания контейнера повторите измерение. Ускоренные настройки паролей предназначены исключительно для тестов.
+
+Для получения пары JWT отправьте username и password на POST /api/auth/token/. Обновите access через POST /api/auth/token/refresh/ с полем refresh. Передавайте access в заголовке Authorization в формате Bearer. Для браузера доступна сессия Django.
+
+- GET /api/cart/ возвращает корзину. POST /api/cart/items/ принимает product и quantity. Для изменения и удаления используйте PATCH и DELETE /api/cart/items/<product_id>/.
+- GET /api/orders/ возвращает список заказов. Для POST передайте full_name, phone, email, delivery_method (pickup или courier), при доставке также address. Промокод передаётся в promo_code.
+- Покупатель отменяет свой новый заказ через POST /api/orders/<id>/cancel/. Менеджер меняет status через POST /api/orders/<id>/status/.
+- Защищённые API без авторизации теперь возвращают 401 вместо 403. При недостаточных правах у вошедшего пользователя возвращается 403. Чтение каталога остаётся публичным.
+
+## Лабораторная №7. Локальный HTTPS-стенд
+
+Стенд использует отдельные контейнеры, базу, тома и почту. Для первого запуска скопируйте .env.prod.example в .env.prod. Укажите версию из config/__init__.py в APP_VERSION. Замените SECRET_KEY и POSTGRES_PASSWORD разными случайными строками без специальных символов URL. Для каждого значения можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
+
+Создайте nginx/certs и выпустите локальный сертификат OpenSSL. В PowerShell на Windows можно использовать openssl.exe из Git for Windows.
+
+```powershell
+New-Item -ItemType Directory -Force nginx/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt
+$dc = @('compose','-f','docker-compose.prod.yml','--env-file','.env.prod')
+docker @dc up -d --build --wait
+docker @dc exec web python manage.py check --deploy
+docker @dc exec web python manage.py seed_catalog --images
+docker @dc exec web python manage.py setup_groups
+docker @dc exec web python manage.py createsuperuser
+```
+
+[Магазин](https://localhost/) использует самоподписанный сертификат, поэтому браузер может показать предупреждение. [Проверка версии и базы](https://localhost/healthz/) возвращает JSON. [Письма стенда](http://127.0.0.1:18026/) остаются локальными. Сайт разработки доступен отдельно на http://127.0.0.1:18000/.
+
+Для отката между совместимыми версиями с уже собранными образами измените APP_VERSION в .env.prod, выполните `docker @dc up -d --no-build --wait` и проверьте /healthz/. Не пересобирайте старую версию из нового исходного кода. Перед сменой версии сохраните резервную копию.
+
+```powershell
+New-Item -ItemType Directory -Force backups
+docker @dc exec -T db pg_dump -U shop -d shop -Fc -f /tmp/shop.dump
+docker @dc cp db:/tmp/shop.dump backups/shop.dump
+docker @dc cp backups/shop.dump db:/tmp/restore.dump
+docker @dc exec -T db createdb -U shop shop_restore
+docker @dc exec -T db pg_restore -U shop --exit-on-error -d shop_restore /tmp/restore.dump
+docker @dc exec -T db psql -U shop -d shop_restore -c "SELECT count(*) FROM orders_order;"
+```
+
+Для повторной проверки выберите новое имя базы. Сравните число заказов и товаров с исходными данными. Файлы из тома media_data в дамп PostgreSQL не входят.

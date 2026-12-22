@@ -6,3 +6,13 @@ __pycache__/
 .idea/
 .vscode/
 node_modules/
+.ruff_cache/
+venv/
+media/
+staticfiles/
+
+.coverage
+htmlcov/
+.env.prod
+nginx/certs/
+backups/
