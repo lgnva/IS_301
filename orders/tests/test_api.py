@@ -138,3 +138,17 @@ class OrderApiTests(APITestCase):
         self.assertEqual(result.status_code, 400)
         self.assertFalse(Order.objects.exists())
         self.assertEqual(self.client.get("/api/cart/").data["count"], 1)
+
+    def test_manager_cancellation_requires_reason(self):
+        order_id = self.buy(self.buyer)
+        self.client.force_authenticate(self.manager)
+        path = f"/api/orders/{order_id}/status/"
+        for comment in ("", "  "):
+            result = self.client.post(path, {"status": "cancelled", "comment": comment})
+            self.assertEqual(result.status_code, 400)
+            self.assertIn("comment", result.data)
+        order = Order.objects.get(pk=order_id)
+        self.assertEqual(order.status, Order.Status.NEW)
+        result = self.client.post(path, {"status": "cancelled", "comment": "Нет товара"})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(order.history.get(to_status="cancelled").comment, "Нет товара")

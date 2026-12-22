@@ -25,13 +25,12 @@ class OrderViewSet(
     mixins.CreateModelMixin,
     viewsets.GenericViewSet,
 ):
-    queryset = Order.objects.none()
     serializer_class = OrderSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["status"]
 
     def get_queryset(self):
-        if getattr(self, "swagger_fake_view", False):
+        if getattr(self, "swagger_fake_view", False):  # генерация схемы OpenAPI
             return Order.objects.none()
         queryset = Order.objects.prefetch_related("items", "history__changed_by").select_related(
             "promo_code"
@@ -51,24 +50,24 @@ class OrderViewSet(
             order = place_order(user=request.user, cart=cart, **checkout.validated_data)
         except OrderError as error:
             raise serializers.ValidationError({"detail": str(error)}) from error
-        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+        return Response(self.get_serializer(order).data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(request=None)
     @action(detail=True, methods=["post"])
-    @extend_schema(request=None, responses={200: OrderSerializer})
     def cancel(self, request, pk=None):
         try:
             order = cancel_by_customer(self.get_object(), request.user)
         except OrderError as error:
             raise serializers.ValidationError({"detail": str(error)}) from error
-        return Response(OrderSerializer(order).data)
+        return Response(self.get_serializer(order).data)
 
+    @extend_schema(request=StatusChangeSerializer)
     @action(
         detail=True,
         methods=["post"],
         url_path="status",
         permission_classes=[permissions.IsAuthenticated, IsOrderManager],
     )
-    @extend_schema(request=StatusChangeSerializer, responses={200: OrderSerializer})
     def set_status(self, request, pk=None):
         data = StatusChangeSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -81,7 +80,7 @@ class OrderViewSet(
             )
         except OrderError as error:
             raise serializers.ValidationError({"detail": str(error)}) from error
-        return Response(OrderSerializer(order).data)
+        return Response(self.get_serializer(order).data)
 
 
 router = SimpleRouter()
