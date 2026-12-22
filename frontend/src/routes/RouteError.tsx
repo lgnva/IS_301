@@ -1,22 +1,23 @@
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
+import { Link, useLocation, isRouteErrorResponse, useRouteError } from 'react-router'
 import { ApiError } from '../api/client'
 
 export default function RouteError() {
   useDocumentTitle()
   const error = useRouteError()
+  const { pathname } = useLocation()
 
   let title = 'Что-то пошло не так'
   let message = 'Попробуйте обновить страницу.'
   if (error instanceof ApiError && error.status === 404) {
     title = 'Не найдено'
-    message = 'Такого товара нет или он снят с продажи.'
+    message = pathname.startsWith('/orders/') ? 'Заказ не найден.' : 'Такого товара нет или он снят с продажи.'
   } else if (error instanceof ApiError) {
     message = error.message
   } else if (isRouteErrorResponse(error) && error.status === 403) {
-  title = 'Нет доступа'
-  message = String(error.data)
-} else if (isRouteErrorResponse(error)) {
+    title = 'Нет доступа'
+    message = String(error.data)
+  } else if (isRouteErrorResponse(error)) {
     title = `${error.status} ${error.statusText}`
   }
 

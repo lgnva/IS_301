@@ -17,6 +17,7 @@ POSTGRES_PORT=15439
 WEB_PORT=18080
 MAILPIT_PORT=18028
 FRONTEND_HOST_PORT=15173
+VITE_USE_POLLING=1
 """)
 if "FRONTEND_HOST_PORT=15173" not in env.read_text(encoding="utf-8"):
     sys.exit("Используйте чистую копию проекта для демонстрационного стенда.")

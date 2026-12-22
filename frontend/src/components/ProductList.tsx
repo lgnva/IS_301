@@ -10,7 +10,7 @@ export default function ProductList({ query }: { query: ProductQuery }) {
   if (isPending) return <ProductGridSkeleton />
   if (isError) return (
     <div className="load-error" role="alert">
-      <p>Не удалось загрузить каталог: {error.message}</p>
+      <p>Не удалось загрузить каталог. {error instanceof TypeError ? 'Проверьте соединение.' : error.message}</p>
       <button type="button" onClick={() => void refetch()}>Повторить</button>
     </div>
   )
