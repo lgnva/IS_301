@@ -15,12 +15,13 @@ function readFields(params: URLSearchParams) {
 export default function Filters() {
   const [searchParams, setSearchParams] = useSearchParams()
   const timer = useRef<number | undefined>(undefined)
-  const [draft, setDraft] = useState(() => readFields(searchParams))
+  const [editState, setEditState] = useState(() => ({
+    params: searchParams,
+    fields: readFields(searchParams),
+  }))
+  const draft = editState.params === searchParams ? editState.fields : readFields(searchParams)
 
-  useEffect(() => {
-    setDraft(readFields(searchParams))
-    return () => window.clearTimeout(timer.current)
-  }, [searchParams])
+  useEffect(() => () => window.clearTimeout(timer.current), [searchParams])
 
   function commit(fields: typeof draft, option?: [string, string]) {
     window.clearTimeout(timer.current)
@@ -38,7 +39,7 @@ export default function Filters() {
 
   function edit(name: keyof typeof draft, value: string) {
     const next = { ...draft, [name]: value }
-    setDraft(next)
+    setEditState({ params: searchParams, fields: next })
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => commit(next), SEARCH_DELAY)
   }
