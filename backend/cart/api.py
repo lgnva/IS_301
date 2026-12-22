@@ -66,9 +66,15 @@ class CartItemsView(GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         cart = get_cart(request, create=True)
-        add_to_cart(
-            cart, serializer.validated_data["product"], serializer.validated_data["quantity"]
-        )
+        try:
+            add_to_cart(
+                cart,
+                serializer.validated_data["product"],
+                serializer.validated_data["quantity"],
+                strict=True,
+            )
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({"quantity": error.messages}) from error
         return cart_response(request, cart)
 
 
@@ -82,7 +88,7 @@ class CartItemDetailView(GenericAPIView):
         cart = get_cart(request, create=True)
         product = get_object_or_404(Product, pk=product_id)
         try:
-            set_quantity(cart, product, serializer.validated_data["quantity"])
+            set_quantity(cart, product, serializer.validated_data["quantity"], strict=True)
         except DjangoValidationError as error:
             raise serializers.ValidationError(error.messages) from error
         return cart_response(request, cart)
@@ -110,7 +116,10 @@ class CartMergeView(GenericAPIView):
             for line in lines:
                 product = products.get(line["product"])
                 if product is not None:  # снятые с продажи товары просто пропускаем
-                    add_to_cart(cart, product, line["quantity"])
+                    current = cart.items.filter(product=product).first()
+                    available = 3 - (current.quantity if current else 0)
+                    if available > 0:
+                        add_to_cart(cart, product, min(available, line["quantity"]))
         return cart_response(request, cart)
 
 

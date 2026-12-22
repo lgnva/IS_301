@@ -59,6 +59,8 @@ def place_order(
         product = products.get(item.product_id)
         if product is None:
             raise OrderError(f"Товар «{item.product.name}» снят с продажи.")
+        if item.quantity > 3:
+            raise OrderError("Не больше трёх экземпляров одного издания.")
         if product.stock < item.quantity:
             raise OrderError(f"Товара «{product.name}» осталось только {product.stock} шт.")
 

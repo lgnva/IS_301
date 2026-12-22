@@ -114,11 +114,12 @@ class OrderApiTests(APITestCase):
         self.assertEqual(result.status_code, 404)
         self.assertEqual(Order.objects.get(pk=order_id).status, Order.Status.NEW)
 
-    def test_update_quantity_clamps_and_can_remove(self):
+    def test_update_quantity_rejects_overstock_and_can_remove(self):
         self.client.force_authenticate(self.buyer)
         url = f"/api/cart/items/{self.book.pk}/"
         self.client.post("/api/cart/items/", {"product": self.book.pk})
-        self.assertEqual(self.client.patch(url, {"quantity": 100}).data["count"], 5)
+        self.assertEqual(self.client.patch(url, {"quantity": 100}).status_code, 400)
+        self.assertEqual(self.client.get("/api/cart/").data["count"], 1)
         self.assertEqual(self.client.delete(url).data["items"], [])
         self.assertEqual(self.client.get("/api/cart/").data["count"], 0)
 
