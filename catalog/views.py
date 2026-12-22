@@ -28,7 +28,9 @@ class ProductListView(ListView):
         context = super().get_context_data(**kwargs)
         context["filter"] = self.filterset
         slug = self.request.GET.get("category")
-        context["current_category"] = Category.objects.filter(slug=slug).first() if slug else None
+        context["current_category"] = (
+            Category.objects.storefront().filter(slug=slug).first() if slug else None
+        )
         query = self.request.GET.get("q", "").strip()
         if query and not context["page_obj"].object_list:
             context["suggestions"] = Product.objects.active().similar_to(query)[:5]
