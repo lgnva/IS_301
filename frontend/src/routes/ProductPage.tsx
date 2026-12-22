@@ -1,6 +1,6 @@
 import AddToCartButton from '../components/AddToCartButton'
 import { meQuery } from '../auth/session'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { productQuery } from '../api/queries'
@@ -11,6 +11,7 @@ import { formatPrice } from '../lib/format'
 const ReviewForm = lazy(() => import('../components/ReviewForm'))
 
 export default function ProductPage() {
+  const [submitted, setSubmitted] = useState('')
   const { data: me } = useQuery(meQuery())
   const { slug } = useParams() as { slug: string }
   const { data: product } = useSuspenseQuery(productQuery(slug))
@@ -33,7 +34,12 @@ export default function ProductPage() {
       <h2>Отзывы ({product.reviews_count})</h2>
       <Reviews slug={slug} />
       <p className="muted">Один отзыв после получения книги. Отзывы публикуются после проверки.</p>
-      {me && product.can_review && <Suspense fallback={null}><ReviewForm key={slug} slug={slug} /></Suspense>}
+      {me && submitted === slug && <p role="status" className="success">Спасибо! Отзыв отправлен на проверку.</p>}
+      {me && product.can_review && submitted !== slug && (
+        <Suspense fallback={null}>
+          <ReviewForm key={slug} slug={slug} onSent={() => setSubmitted(slug)} />
+        </Suspense>
+      )}
     </article>
   )
 }

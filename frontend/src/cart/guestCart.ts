@@ -57,7 +57,7 @@ export const guestCart = {
       read()
         .map((item) =>
           item.product_id === productId
-            ? withTotal({ ...item, quantity: Math.min(quantity, item.stock) })
+            ? withTotal({ ...item, quantity: Math.min(3, quantity, item.stock) })
             : item,
         )
         .filter((item) => item.quantity > 0),
