@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { api, toApiError } from '../api/client'
-import { meQuery } from '../auth/session'
-import { cartQuery, useCart } from '../cart/useCart'
+import { cartQuery } from '../cart/useCart'
+import { useAccount, useCart } from '../Store'
 import { formatPrice } from '../lib/format'
 import { applyServerErrors } from '../lib/serverErrors'
 import { checkoutFields, checkoutSchema, type CheckoutForm } from './checkoutSchema'
@@ -13,7 +13,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const cart = useCart()
-  const { data: me } = useQuery(meQuery())
+  const me = useAccount()
   const {
     register,
     handleSubmit,

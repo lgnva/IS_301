@@ -1,14 +1,13 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router'
-import { logout, meQuery } from '../auth/session'
-import { useCart } from '../cart/useCart'
+import { logout } from '../auth/session'
+import { useAccount, useCart } from '../Store'
 import CategoryNav from '../components/CategoryNav'
 import { formatPrice } from '../lib/format'
 
 export default function RootLayout() {
   const navigation = useNavigation()
   const navigate = useNavigate()
-  const { data: me } = useQuery(meQuery())
+  const me = useAccount()
   const cart = useCart()
 
   return (

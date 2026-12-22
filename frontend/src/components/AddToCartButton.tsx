@@ -1,5 +1,5 @@
 import type { Product } from '../api/client'
-import { useCart } from '../cart/useCart'
+import { useCart } from '../Store'
 
 export default function AddToCartButton({ product }: { product: Product }) {
   const cart = useCart()

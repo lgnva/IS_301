@@ -23,7 +23,7 @@ export type CartState = {
   error: Error | null
 }
 
-export function useCart(): CartState {
+export function useCartState(): CartState {
   const queryClient = useQueryClient()
   const { data: me } = useQuery(meQuery())
   const isGuest = !me
