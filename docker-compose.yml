@@ -5,6 +5,7 @@ services:
     working_dir: /app
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
     environment:
+      VITE_APP_VERSION: "2.0"
       VITE_PROXY_TARGET: http://web:8000
       VITE_USE_POLLING: ${VITE_USE_POLLING:-0}
     ports:
@@ -17,7 +18,7 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - "127.0.0.1:18025:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-18025}:8025"
   web:
     build:
       context: .
@@ -25,6 +26,7 @@ services:
     environment:
       JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-15}
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
+      FRONTEND_HOST_PORT: ${FRONTEND_HOST_PORT:-5173}
       EMAIL_HOST: mailpit
       EMAIL_PORT: 1025
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
@@ -33,16 +35,16 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-18000}:8000"
     volumes:
-      - ./cart:/app/cart
-      - ./orders:/app/orders
+      - ./backend/cart:/app/cart
+      - ./backend/orders:/app/orders
       - ./pyproject.toml:/app/pyproject.toml:ro
-      - ./catalog:/app/catalog
-      - ./templates:/app/templates:ro
+      - ./backend/catalog:/app/catalog
+      - ./backend/templates:/app/templates:ro
       - ./media:/app/media
-      - ./config:/app/config
-      - ./employees:/app/employees
-      - ./accounts:/app/accounts
-      - ./manage.py:/app/manage.py:ro
+      - ./backend/config:/app/config
+      - ./backend/employees:/app/employees
+      - ./backend/accounts:/app/accounts
+      - ./backend/manage.py:/app/manage.py:ro
     depends_on:
       db:
         condition: service_healthy

@@ -8,7 +8,7 @@ export default function CatalogPage() {
   const query = parseCatalogParams(params)
   return (
     <>
-      <h1>Каталог</h1>
+      <h1>Каталог книг</h1>
       <Filters key={query.category ?? ''} />
       <ProductList query={query} />
     </>

@@ -398,3 +398,59 @@ dialog .actions { justify-content: flex-end }
   padding: 16px 24px;
   font-size: 13px;
 }
+
+/* Книжная витрина */
+:root { --accent:#176353; --text:#1e3634; --bg:#f6f5ef; --border:#dfe3d9 }
+body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif }
+.header { background:#143a36; padding-block:16px }
+.mark { background:#f6cc85; color:#183e39 }
+.brand { font-family:Georgia,serif; font-size:30px }
+.nav a { color:#fff }
+h1 { font: bold clamp(27px,3vw,40px)/1.16 Georgia,serif; letter-spacing:-.03em }
+.card,.details,.filters,aside,.worknav,.stocklist { border:1px solid var(--border); box-shadow:0 4px 14px #253c3010 }
+.categories a.active,.categories a:hover,.worknav a.active { background:#deeee6; color:#144a3c }
+.card button,.button { border-radius:10px }
+.card h2 { font-family:Georgia,serif; font-size:20px; line-height:1.2 }
+.card-image { object-fit:contain; background:#eff2f5 }
+.product-image { max-width:100%; object-fit:contain }
+button:not(.secondary):hover,.button:hover { background:#104539 }
+.worknav { display:flex; gap:5px; background:white; padding:8px; border-radius:14px; margin-bottom:22px; flex-wrap:wrap }
+.worknav a { font-weight:600; padding:10px 18px; border-radius:10px; text-decoration:none }
+.stocklist { background:white; border-radius:16px; padding:6px 20px; list-style:none }
+.stocklist li { display:flex; gap:18px; align-items:center; padding:14px 0 }
+.stocklist li+li { border-top:1px solid var(--border) }
+.stocklist img { width:92px; border-radius:8px }
+.stocklist a { margin-left:auto }
+.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px }
+.editor input,.editor input[type=number],.editor textarea,.editor select { width:100% }
+.workspace .details { margin-bottom:16px }
+.workspace .stars { color:#ab5700 }
+.workspace h2 { margin-top:0 }
+.footer { text-align:center }
+main,.filters label,.nav,.stocklist div { min-width:0; overflow-wrap:anywhere }
+@media(max-width:760px) {
+  .fields { grid-template-columns:minmax(0,1fr) }
+  .worknav a { padding:7px; font-size:14px }
+  .stocklist li { flex-wrap:wrap; gap:10px }
+  .stocklist img { width:62px }
+  .stocklist div { flex:1 1 124px }
+  .filters label,.filters input,.filters select { max-width:100% }
+  .table,.table tbody,.table tr,.table td { display:block; white-space:normal; width:100% }
+  .table tr { border-bottom:2px solid var(--border); padding-block:10px }
+  .table td { border:0; padding:5px 0 }
+  .card h2 { font-size:16px }
+  .details h1 { font-size:25px }
+  .nav { gap:9px; font-size:13px }
+  .header { position:static }
+  .categories a { font-size:13px; padding:4px 7px }
+}
+
+@media(max-width:760px) {
+  .shelf-nav h2 { display:none }
+  .shelf-nav .categories, .shelf-nav .categories ul { margin:0 }
+  .shelf-nav .categories > li:nth-child(2) > a { display:none }
+  .shelf-nav { padding:8px }
+  .filters { padding:12px; gap:9px }
+  .filters label.inline { padding-bottom:0 }
+  .filters label:first-child { flex-basis:100% }
+}

@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { ProductQuery } from '../lib/catalogParams'
 import { api, toApiError } from './client'
 
@@ -41,11 +41,13 @@ export const productQuery = (slug: string) =>
   })
 
 export const reviewsQuery = (slug: string) =>
-  queryOptions({
+  infiniteQueryOptions({
+    initialPageParam: 1,
+    getNextPageParam: (last: import('./schema').components['schemas']['PaginatedReviewList'], pages) => last.next ? pages.length + 1 : undefined,
     queryKey: ['products', 'detail', slug, 'reviews'],
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal, pageParam }) => {
       const { data, error, response } = await api.GET('/api/catalog/products/{slug}/reviews/', {
-        params: { path: { slug } },
+        params: { path: { slug }, query: { page: pageParam } },
         signal,
       })
       if (error) throw toApiError(response, error)

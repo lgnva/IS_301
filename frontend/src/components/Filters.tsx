@@ -72,6 +72,11 @@ export default function Filters() {
           onChange={(e) => edit('price_max', e.target.value)}
         />
       </label>
+      <label>Переплёт
+        <select value={searchParams.get('binding') ?? ''} onChange={e => update('binding', e.target.value)}>
+          <option value="">Любой</option><option value="hard">Твёрдый</option><option value="soft">Мягкий</option>
+        </select>
+      </label>
       <label className="inline">
         <input
           type="checkbox"

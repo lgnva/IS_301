@@ -1,4 +1,7 @@
 .env*
+backend/.env*
+backend/media
+backend/.venv
 .venv
 venv
 .git
