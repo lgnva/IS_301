@@ -18,6 +18,8 @@ const orderingValues = new Set<string>(orderingOptions.map((option) => option.va
 
 export function parseCatalogParams(searchParams: URLSearchParams): ProductQuery {
   const query: ProductQuery = {}
+  const binding = searchParams.get('binding')
+  if (binding === 'hard' || binding === 'soft') query.binding = binding
   const q = searchParams.get('q')
   if (q) query.q = q
   const category = searchParams.get('category')

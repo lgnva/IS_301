@@ -20,7 +20,7 @@ export default function ProductPage() {
       <Breadcrumbs category={product.category} />
       <h1>{product.name}</h1>
       <img className="product-image" src={product.image ?? '/no-image.svg'} alt={product.name} />
-      <p className="muted">Артикул {product.sku}</p>
+      <p className="muted">Артикул {product.sku} · {product.binding === 'soft' ? 'Мягкий' : 'Твёрдый'} переплёт</p>
       <p className="price">
         {formatPrice(product.price)}
         {product.old_price && <s className="old-price">{formatPrice(product.old_price)}</s>}
