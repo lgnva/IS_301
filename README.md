@@ -105,3 +105,36 @@ docker compose exec web coverage report --fail-under=80
 - GET /api/orders/ возвращает список заказов. Для POST передайте full_name, phone, email, delivery_method (pickup или courier), при доставке также address. Промокод передаётся в promo_code.
 - Покупатель отменяет свой новый заказ через POST /api/orders/<id>/cancel/. Менеджер меняет status через POST /api/orders/<id>/status/.
 - Защищённые API без авторизации теперь возвращают 401 вместо 403. При недостаточных правах у вошедшего пользователя возвращается 403. Чтение каталога остаётся публичным.
+
+## Лабораторная №7. Локальный HTTPS-стенд
+
+Стенд использует отдельные контейнеры, базу, тома и почту. Для первого запуска скопируйте .env.prod.example в .env.prod. Укажите версию из config/__init__.py в APP_VERSION. Замените SECRET_KEY и POSTGRES_PASSWORD разными случайными строками без специальных символов URL. Для каждого значения можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
+
+Создайте nginx/certs и выпустите локальный сертификат OpenSSL. В PowerShell на Windows можно использовать openssl.exe из Git for Windows.
+
+```powershell
+New-Item -ItemType Directory -Force nginx/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt
+$dc = @('compose','-f','docker-compose.prod.yml','--env-file','.env.prod')
+docker @dc up -d --build --wait
+docker @dc exec web python manage.py check --deploy
+docker @dc exec web python manage.py seed_catalog --images
+docker @dc exec web python manage.py setup_groups
+docker @dc exec web python manage.py createsuperuser
+```
+
+[Магазин](https://localhost/) использует самоподписанный сертификат, поэтому браузер может показать предупреждение. [Проверка версии и базы](https://localhost/healthz/) возвращает JSON. [Письма стенда](http://127.0.0.1:18026/) остаются локальными. Сайт разработки доступен отдельно на http://127.0.0.1:18000/.
+
+Для отката между совместимыми версиями с уже собранными образами измените APP_VERSION в .env.prod, выполните `docker @dc up -d --no-build --wait` и проверьте /healthz/. Не пересобирайте старую версию из нового исходного кода. Перед сменой версии сохраните резервную копию.
+
+```powershell
+New-Item -ItemType Directory -Force backups
+docker @dc exec -T db pg_dump -U shop -d shop -Fc -f /tmp/shop.dump
+docker @dc cp db:/tmp/shop.dump backups/shop.dump
+docker @dc cp backups/shop.dump db:/tmp/restore.dump
+docker @dc exec -T db createdb -U shop shop_restore
+docker @dc exec -T db pg_restore -U shop --exit-on-error -d shop_restore /tmp/restore.dump
+docker @dc exec -T db psql -U shop -d shop_restore -c "SELECT count(*) FROM orders_order;"
+```
+
+Для повторной проверки выберите новое имя базы. Сравните число заказов и товаров с исходными данными. Файлы из тома media_data в дамп PostgreSQL не входят.
