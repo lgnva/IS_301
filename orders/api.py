@@ -1,4 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -24,11 +25,14 @@ class OrderViewSet(
     mixins.CreateModelMixin,
     viewsets.GenericViewSet,
 ):
+    queryset = Order.objects.none()
     serializer_class = OrderSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["status"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Order.objects.none()
         queryset = Order.objects.prefetch_related("items", "history__changed_by").select_related(
             "promo_code"
         )
@@ -36,6 +40,7 @@ class OrderViewSet(
             return queryset  # менеджер видит все заказы
         return queryset.filter(user=self.request.user)
 
+    @extend_schema(request=CheckoutSerializer, responses={201: OrderSerializer})
     def create(self, request):
         checkout = CheckoutSerializer(data=request.data)
         checkout.is_valid(raise_exception=True)
@@ -49,6 +54,7 @@ class OrderViewSet(
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
+    @extend_schema(request=None, responses={200: OrderSerializer})
     def cancel(self, request, pk=None):
         try:
             order = cancel_by_customer(self.get_object(), request.user)
@@ -62,6 +68,7 @@ class OrderViewSet(
         url_path="status",
         permission_classes=[permissions.IsAuthenticated, IsOrderManager],
     )
+    @extend_schema(request=StatusChangeSerializer, responses={200: OrderSerializer})
     def set_status(self, request, pk=None):
         data = StatusChangeSerializer(data=request.data)
         data.is_valid(raise_exception=True)
