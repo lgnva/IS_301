@@ -79,6 +79,7 @@ export const routes = [
           return null
         },
         children: [
+          { path: 'reviews', lazy: async () => ({ Component: (await import('./manager/Moderation')).default }) },
           { path: 'books', lazy: async () => ({ Component: (await import('./manager/Books')).default }) },
           {
             path: 'orders',
