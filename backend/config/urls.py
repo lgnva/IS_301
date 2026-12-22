@@ -1,3 +1,4 @@
+from catalog import staff
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -8,6 +9,10 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from config.health import healthz
 
 urlpatterns = [
+    path("api/staff/books/", staff.BookList.as_view()),
+    path("api/staff/books/<int:pk>/", staff.BookDetail.as_view()),
+    path("api/staff/reviews/", staff.PendingReviews.as_view()),
+    path("api/staff/reviews/<int:pk>/", staff.ModerateReview.as_view()),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
     path("healthz/", healthz, name="healthz"),

@@ -13,6 +13,7 @@ GROUPS = {
         "catalog.view_category",
         "catalog.view_product",
         "catalog.change_product",
+        "catalog.add_product",
         "catalog.view_review",
         "catalog.change_review",
     ],
