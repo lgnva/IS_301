@@ -283,3 +283,113 @@ input[type=checkbox] { accent-color: var(--accent); height: 17px; width: 17px }
 .breadcrumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px }
 .breadcrumbs a { text-decoration: none }
 .breadcrumbs a + a::before { content: "›"; margin-right: 8px; color: var(--muted) }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  color: white;
+}
+
+.nav a.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.narrow {
+  max-width: 620px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.form label.inline {
+  flex-direction: row;
+  align-items: center;
+}
+
+.form fieldset {
+  margin: 0 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.form .error {
+  margin: -4px 0 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table.stale {
+  opacity: 0.6;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty button {
+  padding: 2px 10px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.actions button {
+  padding: 4px 10px;
+}
+
+button.secondary {
+  color: var(--text);
+  background: #eaeef2;
+}
+
+.button {
+  display: inline-block;
+  padding: 8px 16px;
+  color: white;
+  background: var(--accent);
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.success {
+  padding: 12px;
+  background: #dafbe1;
+  border: 1px solid var(--success);
+  border-radius: 8px;
+}
+.header,.nav,.pagination { flex-wrap: wrap }
+.card button { position: relative; margin-top: 12px; width: 100% }
+.details { overflow-x: auto }
+.form input:not([type=radio]),.form textarea { padding: 11px; border-radius: 9px }
+.form label { margin-bottom: 15px; font-size: 15px }
+.form .stars { display: flex; width: fit-content; gap: 5px }
+.form .stars label { position: relative; cursor: pointer; margin: 0; font-size: 30px; color: #67738a }
+.stars input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.form .stars .chosen { color: #b65a05 }
+.stars label:focus-within { outline: 2px solid var(--accent) }
+dialog { width: min(94vw,440px); border: none; border-radius: 18px; color: var(--text); padding: 24px }
+dialog::backdrop { background: #101d37aa }
+dialog h2 { margin-top: 0 }
+dialog textarea { min-height: 100px }
+dialog .actions { justify-content: flex-end }
+@media(max-width:760px){.header,.nav { gap: 12px; font-size: 14px }.nav { margin: 0 }.card button { font-size: 14px }}

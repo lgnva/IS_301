@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/auth/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auth_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/token/": {
         parameters: {
             query?: never;
@@ -90,6 +122,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["cart_items_partial_update"];
+        trace?: never;
+    };
+    "/api/cart/merge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Переносит в корзину пользователя товары гостевой корзины из браузера. */
+        post: operations["cart_merge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/catalog/categories/": {
@@ -320,6 +369,10 @@ export interface components {
         CartItem: {
             product_id: number;
             name: string;
+            slug: string;
+            /** Format: uri */
+            image: string | null;
+            stock: number;
             /** Format: decimal */
             price: string;
             quantity: number;
@@ -343,7 +396,7 @@ export interface components {
             /** Format: email */
             email: string;
             /** Доставка */
-            delivery_method?: components["schemas"]["DeliveryMethodEnum"];
+            delivery_method: components["schemas"]["DeliveryMethodEnum"];
             /** Адрес доставки */
             address?: string;
             /** Комментарий */
@@ -397,6 +450,31 @@ export interface components {
             /** Отдел */
             department?: number | null;
         };
+        Me: {
+            readonly id: number;
+            /**
+             * Имя пользователя
+             * @description Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.
+             */
+            readonly username: string;
+            /**
+             * Адрес электронной почты
+             * Format: email
+             */
+            readonly email: string;
+            /** Имя */
+            readonly first_name: string;
+            /** Фамилия */
+            readonly last_name: string;
+            readonly is_manager: boolean;
+        };
+        MergeLineRequest: {
+            product: number;
+            quantity: number;
+        };
+        MergeRequest: {
+            items: components["schemas"]["MergeLineRequest"][];
+        };
         Order: {
             readonly id: number;
             /** Статус */
@@ -414,7 +492,7 @@ export interface components {
             readonly address: string;
             /** Комментарий */
             readonly comment: string;
-            readonly promo_code: string;
+            readonly promo_code: string | null;
             /**
              * Сумма товаров
              * Format: decimal
@@ -442,6 +520,8 @@ export interface components {
              * Format: date-time
              */
             readonly created_at: string;
+            readonly allowed_transitions: components["schemas"]["OrderStatusEnum"][];
+            readonly can_cancel: boolean;
         };
         OrderItem: {
             product: number;
@@ -456,18 +536,6 @@ export interface components {
             quantity: number;
             /** Format: decimal */
             readonly total: string;
-        };
-        OrderItemRequest: {
-            product: number;
-            /** Товар */
-            product_name: string;
-            /**
-             * Цена
-             * Format: decimal
-             */
-            price: string;
-            /** Количество */
-            quantity: number;
         };
         /**
          * @description * `new` - Новый
@@ -491,14 +559,6 @@ export interface components {
              * Format: date-time
              */
             readonly created_at: string;
-        };
-        OrderStatusLogRequest: {
-            /** Был */
-            from_status?: components["schemas"]["OrderStatusEnum"] | components["schemas"]["BlankEnum"];
-            /** Стал */
-            to_status: components["schemas"]["OrderStatusEnum"];
-            /** Комментарий */
-            comment?: string;
         };
         PaginatedOrderList: {
             /** @example 123 */
@@ -590,6 +650,26 @@ export interface components {
             readonly rating: number | null;
             readonly reviews_count: number;
         };
+        Register: {
+            readonly id: number;
+            /**
+             * Имя пользователя
+             * @description Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.
+             */
+            username: string;
+            /** Адрес электронной почты */
+            email: string;
+        };
+        RegisterRequest: {
+            /**
+             * Имя пользователя
+             * @description Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.
+             */
+            username: string;
+            /** Адрес электронной почты */
+            email: string;
+            password: string;
+        };
         Review: {
             readonly id: number;
             readonly author: string;
@@ -608,6 +688,10 @@ export interface components {
             rating: number;
             /** Отзыв */
             text: string;
+        };
+        StatusChangeRequest: {
+            status: components["schemas"]["OrderStatusEnum"];
+            comment?: string;
         };
         TokenObtainPair: {
             readonly access: string;
@@ -632,6 +716,50 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    auth_register_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RegisterRequest"];
+                "multipart/form-data": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Register"];
+                };
+            };
+        };
+    };
     auth_token_create: {
         parameters: {
             query?: never;
@@ -737,13 +865,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description No response body */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["Cart"];
-                };
+                content?: never;
             };
         };
     };
@@ -761,6 +888,31 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedQuantityRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedQuantityRequest"];
                 "multipart/form-data": components["schemas"]["PatchedQuantityRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+        };
+    };
+    cart_merge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MergeRequest"];
+                "multipart/form-data": components["schemas"]["MergeRequest"];
             };
         };
         responses: {
@@ -1325,7 +1477,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StatusChangeRequest"];
+                "multipart/form-data": components["schemas"]["StatusChangeRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
