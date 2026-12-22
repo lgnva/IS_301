@@ -51,14 +51,15 @@ def place_order(
     # Блокируем строки товаров до конца транзакции. Порядок по pk защищает от взаимоблокировок
     products = {
         p.pk: p
-        for p in Product.objects.select_for_update()
+        for p in Product.objects.active()
+        .select_for_update()
         .filter(pk__in=[item.product_id for item in items])
         .order_by("pk")
     }
     for item in items:
-        product = products[item.product_id]
-        if not product.is_active:
-            raise OrderError(f"Товар «{product.name}» снят с продажи.")
+        product = products.get(item.product_id)
+        if product is None:
+            raise OrderError(f"Товар «{item.product.name}» снят с продажи.")
         if product.stock < item.quantity:
             raise OrderError(f"Товара «{product.name}» осталось только {product.stock} шт.")
 
