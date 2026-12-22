@@ -1,7 +1,9 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
 import { ApiError } from '../api/client'
 
 export default function RouteError() {
+  useDocumentTitle()
   const error = useRouteError()
 
   let title = 'Что-то пошло не так'

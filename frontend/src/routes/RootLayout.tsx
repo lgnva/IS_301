@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router'
 import { logout } from '../auth/session'
 import { useAccount, useCart } from '../Store'
@@ -5,6 +6,7 @@ import CategoryNav from '../components/CategoryNav'
 import { formatPrice } from '../lib/format'
 
 export default function RootLayout() {
+  useDocumentTitle()
   const navigation = useNavigation()
   const navigate = useNavigate()
   const me = useAccount()
@@ -23,7 +25,7 @@ export default function RootLayout() {
           </NavLink>
           {me ? (
             <>
-              {me.is_manager && <NavLink to="/manager/orders">Заказы магазина</NavLink>}
+              {me.is_manager && <NavLink to="/manager/orders">Рабочее место</NavLink>}
               <NavLink to="/orders" end>
                 Мои заказы
               </NavLink>
@@ -50,6 +52,7 @@ export default function RootLayout() {
           <CategoryNav />
         </aside>
         <main>
+          {cart.error && <p role="alert" className="error">{cart.error.message}</p>}
           <Outlet />
         </main>
       </div>

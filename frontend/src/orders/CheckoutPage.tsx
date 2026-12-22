@@ -35,7 +35,10 @@ export default function CheckoutPage() {
   const delivery = useWatch({ control, name: 'delivery_method' })
 
   async function onSubmit(values: CheckoutForm) {
-    const { data, error, response } = await api.POST('/api/orders/', { body: values })
+    const { data, error, response } = await api.POST('/api/orders/', { body: values }).catch(() => ({
+      data: undefined, error: {detail: 'Нет связи с магазином. Проверьте заказы перед повтором.'},
+      response: new Response(null, {status: 503}),
+    }))
     if (error) {
       applyServerErrors(toApiError(response, error), setError, checkoutFields)
       return
