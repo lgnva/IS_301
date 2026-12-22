@@ -10,13 +10,6 @@ from catalog.models import Category, Product
 
 CATEGORIES = [
     # (slug, название, slug родителя)
-    ("electronics", "Электроника", None),
-    ("laptops", "Ноутбуки", "electronics"),
-    ("smartphones", "Смартфоны", "electronics"),
-    ("headphones", "Наушники", "electronics"),
-    ("appliances", "Бытовая техника", None),
-    ("kettles", "Чайники", "appliances"),
-    ("vacuums", "Пылесосы", "appliances"),
     ("books", "Книги", None),
     ("programming", "Программирование", "books"),
     ("business", "Бизнес-литература", "books"),
@@ -24,204 +17,6 @@ CATEGORIES = [
 
 # (артикул, категория, название, цена, старая цена, остаток, описание)
 PRODUCTS = [
-    (
-        "NB-001",
-        "laptops",
-        "Ноутбук Lenovo IdeaPad 5",
-        "64990",
-        "72990",
-        7,
-        "Лёгкий ноутбук для учёбы и работы: 14 дюймов, 16 ГБ памяти, SSD 512 ГБ.",
-    ),
-    (
-        "NB-002",
-        "laptops",
-        "Ноутбук ASUS Vivobook 16",
-        "54990",
-        None,
-        12,
-        "Большой экран 16 дюймов, тихая система охлаждения, автономность до 10 часов.",
-    ),
-    (
-        "NB-003",
-        "laptops",
-        "Ноутбук Apple MacBook Air 13",
-        "119990",
-        None,
-        3,
-        "Тонкий алюминиевый корпус, процессор M-серии, работает без вентилятора.",
-    ),
-    (
-        "NB-004",
-        "laptops",
-        "Игровой ноутбук MSI Katana 15",
-        "99990",
-        "109990",
-        0,
-        "Дискретная видеокарта, экран 144 Гц, подсветка клавиатуры.",
-    ),
-    (
-        "NB-005",
-        "laptops",
-        "Ноутбук HUAWEI MateBook D 14",
-        "49990",
-        None,
-        5,
-        "Металлический корпус, сканер отпечатка пальца в кнопке питания.",
-    ),
-    (
-        "SP-001",
-        "smartphones",
-        "Смартфон Samsung Galaxy A56",
-        "34990",
-        "39990",
-        20,
-        "Камера 50 Мп, защита от воды, обновления системы на шесть лет.",
-    ),
-    (
-        "SP-002",
-        "smartphones",
-        "Смартфон Xiaomi Redmi Note 14",
-        "21990",
-        None,
-        35,
-        "Яркий AMOLED-экран, быстрая зарядка 45 Вт, аккумулятор 5500 мАч.",
-    ),
-    (
-        "SP-003",
-        "smartphones",
-        "Смартфон Apple iPhone 16",
-        "89990",
-        None,
-        4,
-        "Новая кнопка управления камерой, яркий дисплей, долгая поддержка обновлений.",
-    ),
-    (
-        "SP-004",
-        "smartphones",
-        "Смартфон Google Pixel 9a",
-        "44990",
-        "49990",
-        0,
-        "Чистый Android, лучшая в классе ночная съёмка.",
-    ),
-    (
-        "SP-005",
-        "smartphones",
-        "Смартфон realme 14 Pro",
-        "27990",
-        None,
-        15,
-        "Тонкий корпус, перископная камера, экран 120 Гц.",
-    ),
-    (
-        "HP-001",
-        "headphones",
-        "Беспроводные наушники Sony WH-1000XM5",
-        "32990",
-        "36990",
-        9,
-        "Полноразмерные наушники с активным шумоподавлением и временем работы до 30 часов.",
-    ),
-    (
-        "HP-002",
-        "headphones",
-        "Наушники Apple AirPods Pro 2",
-        "24990",
-        None,
-        14,
-        "Внутриканальные беспроводные наушники с шумоподавлением и прозрачным режимом.",
-    ),
-    (
-        "HP-003",
-        "headphones",
-        "Наушники JBL Tune 520BT",
-        "3990",
-        "4990",
-        50,
-        "Недорогие накладные беспроводные наушники, складная конструкция.",
-    ),
-    (
-        "HP-004",
-        "headphones",
-        "Проводные наушники Sennheiser HD 560S",
-        "15990",
-        None,
-        6,
-        "Открытые мониторные наушники для музыки и сведения.",
-    ),
-    (
-        "KT-001",
-        "kettles",
-        "Электрический чайник Xiaomi Kettle 2",
-        "2990",
-        None,
-        40,
-        "Объём 1,7 литра, двойные стенки, корпус не нагревается.",
-    ),
-    (
-        "KT-002",
-        "kettles",
-        "Чайник Bosch TWK3A011",
-        "2490",
-        "2990",
-        25,
-        "Классический пластиковый чайник, защита от включения без воды.",
-    ),
-    (
-        "KT-003",
-        "kettles",
-        "Стеклянный чайник Redmond RK-G178",
-        "3490",
-        None,
-        0,
-        "Стеклянная колба с подсветкой, поддержание температуры.",
-    ),
-    (
-        "KT-004",
-        "kettles",
-        "Умный чайник Polaris PWK 1755",
-        "4990",
-        "5990",
-        8,
-        "Управление со смартфона, выбор температуры от 40 до 100 градусов.",
-    ),
-    (
-        "VC-001",
-        "vacuums",
-        "Робот-пылесос Dreame L10s",
-        "39990",
-        "45990",
-        6,
-        "Влажная и сухая уборка, станция самоочистки, построение карты квартиры.",
-    ),
-    (
-        "VC-002",
-        "vacuums",
-        "Беспроводной пылесос Dyson V12",
-        "59990",
-        None,
-        2,
-        "Вертикальный пылесос с лазерной подсветкой пыли и экраном.",
-    ),
-    (
-        "VC-003",
-        "vacuums",
-        "Пылесос Samsung VC18M",
-        "9990",
-        None,
-        18,
-        "Мешковый пылесос с циклонным фильтром, мощность всасывания 380 Вт.",
-    ),
-    (
-        "VC-004",
-        "vacuums",
-        "Робот-пылесос Xiaomi Robot Vacuum S20",
-        "21990",
-        "24990",
-        11,
-        "Лидар, приложение Mi Home, работа по расписанию.",
-    ),
     (
         "BK-001",
         "programming",
@@ -297,11 +92,6 @@ PRODUCTS = [
 ]
 
 COLORS = {
-    "laptops": "#4c6ef5",
-    "smartphones": "#15aabf",
-    "headphones": "#7950f2",
-    "kettles": "#fd7e14",
-    "vacuums": "#40c057",
     "programming": "#e64980",
     "business": "#868e96",
 }
@@ -319,50 +109,15 @@ def make_image(sku, category):
     def box(coords, fill, radius=18):
         draw.rounded_rectangle(coords, radius, fill)
 
-    if category in ("business", "programming"):
-        box((269, 71, 536, 423), ink, 8)
-        box((275, 67, 530, 414), paper, 7)
-        box((269, 55, 524, 405), color, 6)
-        draw.rectangle((285, 55, 290, 405), fill=ink)
-        draw.text((316, 95), "FIELD NOTES", fill=paper, font_size=26)
-        draw.text((317, 136), sku, fill=paper, font_size=17)
-        for j in range(6):
-            x = 315 + 27 * j
-            box((x, 215 + (j * i * 27) % 110, x + 18, 370), paper, 8)
-    elif category in ("smartphones", "laptops"):
-        phone = category == "smartphones"
-        left, top, bottom = (304, 48, 427) if phone else (161, 98, 395)
-        box((left, top, 800 - left, bottom), ink, 28 if phone else 14)
-        screen = Image.new("RGB", (782 - 2 * left, bottom - top - 18), color)
-        painter = ImageDraw.Draw(screen)
-        for j, tint in enumerate(["#f6ba7c", "#ee835d", "#ac536b", "#413873"]):
-            painter.ellipse((-140 + j * 63, 90 + j * 41, 490 + j * 90, 630), fill=tint)
-        image.paste(screen, (left + 9, top + 9))
-        if phone:
-            box((365, 61, 435, 76), ink, 7)
-        else:
-            box((122, 392, 678, 414), "#8f9db0", 10)
-            box((351, 392, 449, 400), ink, 4)
-    elif category == "headphones":
-        draw.arc((220, 57, 580, 467), 170, 370, fill=ink, width=35)
-        draw.arc((225, 59, 575, 460), 205, 335, fill=color, width=26)
-        for x in (210, 487):
-            box((x, 236, x + 103, 409), ink, 45)
-            box((x + 14, 244, x + 89, 396), color, 32)
-            draw.ellipse((x + 34, 302, x + 69, 337), fill=paper)
-    elif category == "kettles":
-        draw.ellipse((403, 132, 605, 359), outline=ink, width=32)
-        draw.polygon([(200, 145), (350, 164), (304, 254)], fill=ink)
-        box((256, 116, 514, 408), color, 62)
-        box((281, 96, 489, 133), ink)
-        box((347, 69, 423, 105), ink)
-        box((249, 392, 521, 424), ink)
-        box((312, 171, 330, 296), paper)
-    else:
-        draw.ellipse((184, 112, 616, 418), fill=ink)
-        draw.ellipse((184, 78, 616, 382), fill=color, outline=ink, width=7)
-        draw.ellipse((343, 117, 457, 200), fill=ink, outline=paper, width=4)
-        box((376, 310, 424, 319), paper, 4)
+    box((269, 71, 536, 423), ink, 8)
+    box((275, 67, 530, 414), paper, 7)
+    box((269, 55, 524, 405), color, 6)
+    draw.rectangle((285, 55, 290, 405), fill=ink)
+    draw.text((316, 95), "FIELD NOTES", fill=paper, font_size=26)
+    draw.text((317, 136), sku, fill=paper, font_size=17)
+    for j in range(6):
+        x = 315 + 27 * j
+        box((x, 215 + (j * i * 27) % 110, x + 18, 370), paper, 8)
     image = image.resize((600, 375), Image.Resampling.LANCZOS)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")

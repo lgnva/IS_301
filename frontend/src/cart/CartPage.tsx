@@ -65,7 +65,7 @@ export default function CartPage() {
           Цены предварительные: после входа корзина перейдёт на сервер, и он пересчитает сумму.
         </p>
       )}
-      <Link className="button" to="/checkout">
+      <Link className="button" to="/checkout" onMouseEnter={() => void import('../orders/CheckoutPage')}>
         Оформить заказ
       </Link>
     </section>

@@ -393,3 +393,8 @@ dialog h2 { margin-top: 0 }
 dialog textarea { min-height: 100px }
 dialog .actions { justify-content: flex-end }
 @media(max-width:760px){.header,.nav { gap: 12px; font-size: 14px }.nav { margin: 0 }.card button { font-size: 14px }}
+
+.footer {
+  padding: 16px 24px;
+  font-size: 13px;
+}

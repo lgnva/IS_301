@@ -1,6 +1,8 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from catalog.models import Product
+
 from .models import Cart, CartItem
 
 CART_SESSION_KEY = "cart_id"
@@ -25,7 +27,7 @@ def get_cart(request, create=False):
 def set_quantity(cart, product, quantity):
     """Ставит количество товара в корзине, но не больше остатка. Возвращает итоговое."""
     Cart.objects.select_for_update().get(pk=cart.pk)
-    if quantity > 0 and not product.is_active:
+    if quantity > 0 and not Product.objects.active().filter(pk=product.pk).exists():
         raise ValidationError("Товар снят с продажи.")
     quantity = min(quantity, product.stock)
     if quantity <= 0:
@@ -47,6 +49,6 @@ def add_to_cart(cart, product, quantity=1):
 def merge_carts(source, target):
     """Переносит товары из корзины гостя в корзину пользователя и удаляет корзину гостя."""
     for item in source.items.select_related("product"):
-        if item.product.is_active:
+        if Product.objects.active().filter(pk=item.product_id).exists():
             add_to_cart(target, item.product, item.quantity)
     source.delete()
