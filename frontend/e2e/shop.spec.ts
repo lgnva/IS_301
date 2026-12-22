@@ -37,7 +37,7 @@ test('регистрация, перенос корзины и покупка', 
 test('менеджер подтверждает только созданный тестом заказ', async ({ page }) => {
   const secret = process.env.E2E_MANAGER_PASSWORD
   if (!secret) throw new Error('Задайте E2E_MANAGER_PASSWORD')
-  await loginAs(page, 'manager', secret, '/manager/orders?status=new')
+  await loginAs(page, process.env.E2E_MANAGER_LOGIN ?? 'manager', secret, '/manager/orders?status=new')
   const row = page.getByRole('row').filter({ has: page.getByText(number, { exact: true }) })
   const cancel = row.getByRole('button', { name: 'Отменить' })
   await cancel.click()
