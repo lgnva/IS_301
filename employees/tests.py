@@ -15,3 +15,29 @@ class EmployeeAdminTests(TestCase):
         })
         self.assertRedirects(response, reverse("admin:employees_employee_changelist"))
         self.assertEqual(str(Employee.objects.get()), "Anna Petrova")
+
+
+class PersonnelApiTests(TestCase):
+    def test_staff_required(self):
+        for url in ("/api/employees/", "/api/departments/"):
+            self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(get_user_model().objects.create_user("reader"))
+        for url in ("/api/employees/", "/api/departments/"):
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.assertEqual(self.client.post(url, {}).status_code, 403)
+
+    def test_delete_department_preserves_employee(self):
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        department = self.client.post("/api/departments/", {"name": "Продажи"})
+        self.assertEqual(department.status_code, 201)
+        pk = department.json()["id"]
+        employee = self.client.post("/api/employees/", {
+            "full_name": "Анна Петрова", "position": "Менеджер",
+            "hired_at": "2026-09-03", "department": pk,
+        })
+        self.assertEqual(employee.status_code, 201)
+        self.assertEqual(employee.json()["department"], pk)
+        self.assertEqual(self.client.delete(f"/api/departments/{pk}/").status_code, 204)
+        result = self.client.get(f"/api/employees/{employee.json()['id']}/")
+        self.assertEqual(result.status_code, 200)
+        self.assertIsNone(result.json()["department"])
