@@ -10,3 +10,7 @@ venv
 .vscode
 media
 staticfiles
+nginx/certs
+backups
+.coverage
+htmlcov
