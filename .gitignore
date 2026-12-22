@@ -10,3 +10,6 @@ node_modules/
 venv/
 media/
 staticfiles/
+
+.coverage
+htmlcov/

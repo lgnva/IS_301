@@ -8,3 +8,12 @@ select = ["E", "F", "I", "B", "DJ"]
 
 [tool.ruff.lint.per-file-ignores]
 "config/settings/*.py" = ["F405"]
+
+[tool.coverage.run]
+data_file = "/tmp/polka.coverage"
+source = ["."]
+omit = ["*/migrations/*", "*/tests/*", "*/tests.py", "config/*", "manage.py"]
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true

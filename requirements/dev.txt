@@ -1,2 +1,4 @@
 -r base.txt
 django-debug-toolbar==9.0.0
+
+coverage==7.16.2

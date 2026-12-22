@@ -11,6 +11,7 @@ from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [permissions.AllowAny]
     queryset = Category.objects.select_related("parent")
     serializer_class = CategorySerializer
     lookup_field = "slug"
@@ -22,6 +23,7 @@ class CatalogPagination(PageNumberPagination):
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [permissions.AllowAny]
     pagination_class = CatalogPagination
     serializer_class = ProductSerializer
     lookup_field = "slug"
