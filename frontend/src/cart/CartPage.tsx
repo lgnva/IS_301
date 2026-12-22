@@ -21,6 +21,7 @@ export default function CartPage() {
   return (
     <section className="details narrow">
       <h1>Корзина</h1>
+      <p className="muted">До трёх экземпляров каждого издания в одном заказе.</p>
       {changes?.map(({ name, old, price }) => (
         <p key={name} role="status">{name}. Цена изменилась: было {formatPrice(old)}, стало {formatPrice(price)}.</p>
       ))}
@@ -43,7 +44,7 @@ export default function CartPage() {
                 <button
                   type="button"
                   aria-label={`Добавить одну штуку: ${item.name}`}
-                  disabled={item.quantity >= item.stock}
+                  disabled={item.quantity >= Math.min(3, item.stock)}
                   onClick={() => cart.setQuantity(item.product_id, item.quantity + 1)}
                 >
                   +

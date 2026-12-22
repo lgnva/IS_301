@@ -37,7 +37,7 @@ export const guestCart = {
   add(product: Product, quantity = 1) {
     const items = read()
     const current = items.find((item) => item.product_id === product.id)?.quantity ?? 0
-    const next = Math.min(current + quantity, product.stock ?? 0)
+    const next = Math.min(3, current + quantity, product.stock ?? 0)
     const rest = items.filter((item) => item.product_id !== product.id)
     write([
       ...rest,
