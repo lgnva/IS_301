@@ -92,6 +92,7 @@ PRODUCTS = [
 ]
 
 COLORS = {
+    "classic": "#946343",
     "programming": "#e64980",
     "business": "#868e96",
 }
