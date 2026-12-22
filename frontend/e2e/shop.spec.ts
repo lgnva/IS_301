@@ -16,7 +16,11 @@ test('регистрация, перенос корзины и покупка', 
   await page.getByRole('button', { name: 'Зарегистрироваться' }).click()
   await page.getByRole('button', { name: 'Выйти' }).click()
   await page.goto('/?category=books&in_stock=true')
-  const card = page.locator('.card').first()
+  await page.getByRole('searchbox').fill('КАНБАН')
+  const card = page.locator('.card').filter({ hasText: 'Канбан' }).first()
+  await expect(page.locator('.card')).toHaveCount(1)
+  await page.reload()
+  await expect(page.getByRole('searchbox')).toHaveValue('КАНБАН')
   const name = await card.locator('h2').innerText()
   await card.getByRole('button', { name: 'В корзину' }).click()
   await page.getByRole('link', { name: /Корзина: 1 шт/ }).click()
@@ -32,6 +36,9 @@ test('регистрация, перенос корзины и покупка', 
   await expect(page.getByText('Заказ оформлен. Спасибо!')).toBeVisible()
   await expect(page.getByRole('cell', { name })).toBeVisible()
   number = '№' + new URL(page.url()).pathname.split('/').filter(Boolean).at(-1)
+  await page.getByRole('link', {name: 'Мои заказы'}).click()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Заказ ' + number, exact:true })).toBeVisible()
 })
 
 test('менеджер подтверждает только созданный тестом заказ', async ({ page }) => {
