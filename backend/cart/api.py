@@ -1,3 +1,4 @@
+from catalog.models import Product
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -6,8 +7,6 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-
-from catalog.models import Product
 
 from .services import add_to_cart, get_cart, set_quantity
 

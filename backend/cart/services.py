@@ -1,7 +1,6 @@
+from catalog.models import Product
 from django.core.exceptions import ValidationError
 from django.db import transaction
-
-from catalog.models import Product
 
 from .models import Cart, CartItem
 

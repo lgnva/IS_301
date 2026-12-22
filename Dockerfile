@@ -11,9 +11,10 @@ WORKDIR /app
 
 # ---------- образ для разработки: docker-compose.yml ----------
 FROM base AS dev
-COPY requirements/ requirements/
+COPY backend/requirements/ requirements/
 RUN pip install -r requirements/dev.txt
-COPY . .
+COPY backend/ ./
+COPY docker/ docker/
 RUN chown -R app:app /app
 USER app
 EXPOSE 8000
@@ -23,7 +24,7 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 FROM base AS builder
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-COPY requirements/ requirements/
+COPY backend/requirements/ requirements/
 RUN pip install -r requirements/base.txt
 
 # ---------- продакшен-образ: docker-compose.prod.yml ----------
@@ -31,7 +32,8 @@ FROM base AS prod
 ENV PATH="/opt/venv/bin:$PATH" \
     DJANGO_SETTINGS_MODULE=config.settings.prod
 COPY --from=builder /opt/venv /opt/venv
-COPY --chown=app:app . .
+COPY --chown=app:app backend/ ./
+COPY --chown=app:app docker/ docker/
 RUN chmod 755 docker/entrypoint.sh
 RUN mkdir -p staticfiles media && chown app:app staticfiles media
 USER app

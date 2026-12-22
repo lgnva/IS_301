@@ -1,11 +1,10 @@
 import logging
 from decimal import Decimal
 
-from django.db import transaction
-from django.db.models import F
-
 from cart.models import Cart
 from catalog.models import Product
+from django.db import transaction
+from django.db.models import F
 
 from .models import Order, OrderItem, OrderStatusLog, PromoCode
 from .notifications import send_order_placed, send_status_changed

@@ -1,12 +1,12 @@
 from decimal import Decimal
 from io import StringIO
 
+from catalog.models import Category, Product
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
 from rest_framework.test import APITestCase
 
-from catalog.models import Category, Product
 from orders.models import Order
 
 User = get_user_model()

@@ -1,12 +1,12 @@
 from decimal import Decimal
 
+from catalog.models import Category, Product
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
 from cart.models import Cart
 from cart.services import add_to_cart
-from catalog.models import Category, Product
 
 User = get_user_model()
 

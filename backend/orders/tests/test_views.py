@@ -1,10 +1,10 @@
 from decimal import Decimal
 
+from catalog.models import Category, Product
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from catalog.models import Category, Product
 from orders.models import Order
 
 User = get_user_model()

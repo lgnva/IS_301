@@ -33,16 +33,16 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-18000}:8000"
     volumes:
-      - ./cart:/app/cart
-      - ./orders:/app/orders
+      - ./backend/cart:/app/cart
+      - ./backend/orders:/app/orders
       - ./pyproject.toml:/app/pyproject.toml:ro
-      - ./catalog:/app/catalog
-      - ./templates:/app/templates:ro
+      - ./backend/catalog:/app/catalog
+      - ./backend/templates:/app/templates:ro
       - ./media:/app/media
-      - ./config:/app/config
-      - ./employees:/app/employees
-      - ./accounts:/app/accounts
-      - ./manage.py:/app/manage.py:ro
+      - ./backend/config:/app/config
+      - ./backend/employees:/app/employees
+      - ./backend/accounts:/app/accounts
+      - ./backend/manage.py:/app/manage.py:ro
     depends_on:
       db:
         condition: service_healthy

@@ -1,14 +1,14 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from cart.models import Cart
+from cart.services import add_to_cart
+from catalog.models import Category, Product
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase
 from django.utils import timezone
 
-from cart.models import Cart
-from cart.services import add_to_cart
-from catalog.models import Category, Product
 from orders.models import Order, PromoCode
 from orders.services import OrderError, cancel_by_customer, change_status, place_order
 

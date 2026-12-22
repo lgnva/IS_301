@@ -1,11 +1,10 @@
+from cart.services import get_cart
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.routers import SimpleRouter
-
-from cart.services import get_cart
 
 from .models import Order
 from .serializers import CheckoutSerializer, OrderSerializer, StatusChangeSerializer
