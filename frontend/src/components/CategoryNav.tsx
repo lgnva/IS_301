@@ -37,7 +37,7 @@ export default function CategoryNav() {
       <ul className="categories">
         <li>
           <Link to="/" className={active ? undefined : 'active'}>
-            Все товары
+            Все книги
           </Link>
         </li>
         {buildCategoryTree(data).map((node) => (

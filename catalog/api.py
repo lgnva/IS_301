@@ -14,6 +14,10 @@ from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
     queryset = Category.objects.select_related("parent")
+
+    def get_queryset(self):
+        return super().get_queryset().storefront()
+
     serializer_class = CategorySerializer
     lookup_field = "slug"
     pagination_class = None

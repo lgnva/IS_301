@@ -36,7 +36,7 @@ class ProductFilter(django_filters.FilterSet):
         return queryset.search(value) if value.strip() else queryset
 
     def filter_category(self, queryset, name, value):
-        category = Category.objects.filter(slug=value).first()
+        category = Category.objects.storefront().filter(slug=value).first()
         if category is None:
             return queryset.none()
         return queryset.filter(category_id__in=category.get_descendant_ids())

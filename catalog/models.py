@@ -14,6 +14,14 @@ from django.db.models import Avg, Count, F, Q
 from django.urls import reverse
 
 
+class CategoryQuerySet(models.QuerySet):
+    def storefront(self):
+        slug = settings.STORE_CATEGORY
+        if not slug:
+            return self
+        return self.filter(Q(slug=slug) | Q(parent__slug=slug))
+
+
 class Category(models.Model):
     name = models.CharField("Название", max_length=100)
     slug = models.SlugField("Адрес в URL", max_length=100, unique=True)
@@ -26,6 +34,8 @@ class Category(models.Model):
         verbose_name="Родительская категория",
     )
     description = models.TextField("Описание", blank=True)
+
+    objects = CategoryQuerySet.as_manager()
 
     class Meta:
         ordering = ["name"]
@@ -59,7 +69,7 @@ class Category(models.Model):
 
 class ProductQuerySet(models.QuerySet):
     def active(self):
-        return self.filter(is_active=True)
+        return self.filter(is_active=True, category__in=Category.objects.storefront())
 
     def with_rating(self):
         published = Q(reviews__is_published=True)

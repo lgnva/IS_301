@@ -189,3 +189,14 @@ class SchemaTests(TestCase):
         from django.core.management import call_command
 
         call_command("spectacular", validate=True, fail_on_warn=True, stdout=StringIO())
+
+
+class BookstoreTests(CatalogTestCase):
+    def test_only_books_are_for_sale(self):
+        with self.settings(STORE_CATEGORY="books"):
+            genre = Category.objects.create(slug="fiction", name="Проза", parent=self.books)
+            self.book.category = genre
+            self.book.save()
+            self.assertEqual(list(Product.objects.active()), [self.book])
+            self.assertEqual(self.client.get("/api/catalog/products/lenovo/").status_code, 404)
+            self.assertCountEqual(Category.objects.storefront(), [self.books, genre])
