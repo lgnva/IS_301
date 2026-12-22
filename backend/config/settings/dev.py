@@ -15,4 +15,7 @@ if "test" not in sys.argv:
 
 INSTALLED_APPS += ["corsheaders"]
 MIDDLEWARE.insert(0, "corsheaders.middleware.CorsMiddleware")
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+import os  # noqa: E402
+
+port = os.environ.get("FRONTEND_HOST_PORT", "5173")
+CORS_ALLOWED_ORIGINS = [f"http://localhost:{port}", f"http://127.0.0.1:{port}"]

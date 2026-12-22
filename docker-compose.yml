@@ -18,7 +18,7 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - "127.0.0.1:18025:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-18025}:8025"
   web:
     build:
       context: .
@@ -26,6 +26,7 @@ services:
     environment:
       JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-15}
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
+      FRONTEND_HOST_PORT: ${FRONTEND_HOST_PORT:-5173}
       EMAIL_HOST: mailpit
       EMAIL_PORT: 1025
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
