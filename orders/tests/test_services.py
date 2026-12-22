@@ -140,3 +140,36 @@ class OrderServiceTests(TestCase):
             change_status(order, Order.Status.DELIVERED, by=self.manager)  # пропустили «доставку»
         with self.assertRaises(OrderError):
             cancel_by_customer(order, self.user)  # заказ уже в работе
+
+    def test_cancel_does_not_restore_promo_limit(self):
+        now = timezone.now()
+        promo = PromoCode.objects.create(
+            code="student10",
+            discount_percent=10,
+            max_uses=2,
+            valid_from=now - timedelta(days=1),
+            valid_until=now + timedelta(days=1),
+        )
+        for _ in range(2):
+            add_to_cart(self.cart, self.book)
+            cancel_by_customer(self.order(promo_code="student10"), self.user)
+        add_to_cart(self.cart, self.book)
+        with self.assertRaises(OrderError):
+            self.order(promo_code="STUDENT10")
+        promo.refresh_from_db()
+        self.assertEqual(promo.used_count, 2)
+        self.book.refresh_from_db()
+        self.assertEqual(self.book.stock, 5)
+
+    def test_mail_failure_keeps_order(self):
+        from unittest.mock import patch
+
+        add_to_cart(self.cart, self.book)
+        with (
+            patch("orders.notifications.send_mail", side_effect=OSError),
+            self.assertLogs("orders.notifications", level="ERROR"),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            order = self.order()
+        self.assertTrue(Order.objects.filter(pk=order.pk).exists())
+        self.assertFalse(self.cart.items.exists())

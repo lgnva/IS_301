@@ -23,7 +23,7 @@ class EmployeeAdminTests(TestCase):
 class PersonnelApiTests(TestCase):
     def test_staff_required(self):
         for url in ("/api/employees/", "/api/departments/"):
-            self.assertEqual(self.client.get(url).status_code, 403)
+            self.assertEqual(self.client.get(url).status_code, 401)
         self.client.force_login(get_user_model().objects.create_user("reader"))
         for url in ("/api/employees/", "/api/departments/"):
             self.assertEqual(self.client.get(url).status_code, 403)

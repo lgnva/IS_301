@@ -86,3 +86,22 @@ manage.py загружает config.settings.dev. Для WSGI и ASGI по ум�
 Добавьте товар со страницы товара, войдите или зарегистрируйтесь, откройте /cart/ и выберите доставку. В /orders/ можно посмотреть историю и отменить новый заказ. Почта для разработки доступна в [Mailpit](http://127.0.0.1:18025/), письма не уходят внешним адресатам. Для Django 5.2 параметры SMTP берутся из той же конфигурации, что и MAILERS.
 
 При отмене складской остаток восстанавливается. Использование промокода сохраняется, поскольку в этой акции лимит относится к числу оформлений. Это исключает многократное применение через отмену. Если заказ отменил сам магазин, покупателю можно выдать отдельную скидку.
+
+### API и тесты
+
+Выполните из корня проекта после пересборки контейнера.
+
+```powershell
+docker compose exec web python manage.py test --settings=config.settings.test
+docker compose exec web coverage run manage.py test --settings=config.settings.test
+docker compose exec web coverage report --fail-under=80
+```
+
+В лабораторной №6 прошёл 41 тест. Покрытие составило 85% (1107 операторов, 168 пропущено). Данные сохраняются в /tmp/polka.coverage внутри web. После пересоздания контейнера повторите измерение. Ускоренные настройки паролей предназначены исключительно для тестов.
+
+Для получения пары JWT отправьте username и password на POST /api/auth/token/. Обновите access через POST /api/auth/token/refresh/ с полем refresh. Передавайте access в заголовке Authorization в формате Bearer. Для браузера доступна сессия Django.
+
+- GET /api/cart/ возвращает корзину. POST /api/cart/items/ принимает product и quantity. Для изменения и удаления используйте PATCH и DELETE /api/cart/items/<product_id>/.
+- GET /api/orders/ возвращает список заказов. Для POST передайте full_name, phone, email, delivery_method (pickup или courier), при доставке также address. Промокод передаётся в promo_code.
+- Покупатель отменяет свой новый заказ через POST /api/orders/<id>/cancel/. Менеджер меняет status через POST /api/orders/<id>/status/.
+- Защищённые API без авторизации теперь возвращают 401 вместо 403. При недостаточных правах у вошедшего пользователя возвращается 403. Чтение каталога остаётся публичным.
